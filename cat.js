@@ -16,7 +16,7 @@ const pic = (p, big) => p.ph ? (big ? PH.frame(p, 0, esc(p.n)) : PH.thumb(p, esc
 const BANDS = [['s', 'до 120 мм', d => d < 120], ['m', '120–170 мм', d => d >= 120 && d < 170], ['l', '170–250 мм', d => d >= 170 && d < 250], ['x', 'от 250 мм', d => d >= 250]];
 const body = p => /матрич/i.test(p.op) ? 'Матричный' : /усилен/i.test(p.op) ? 'Стальной усиленный' : /сталь/i.test(p.op) ? 'Стальной' : '';
 
-let unit = 'mm', view = load('persp-cview', 'g4'), cart = load('persp-cart', {}), shown = 0;
+let unit = 'mm', view = load('persp-cview', 'g4'), cart = load('persp-cart', {}), cmp = load('persp-cmp', []).filter(id => byId(id)), shown = 0;
 const F = { t: '', g: '', band: new Set(), rock: new Set(), use: new Set(), body: new Set(), ph: false, st: false, q: '', sort: 'grp' };
 const dia = p => p.art === 'cutter' ? '13,44' : unit === 'mm' ? num(p.d) : inch(p.d);
 const page = () => view === 'g5' ? 25 : view === 'list' ? 20 : 24;
@@ -85,7 +85,7 @@ function item(p) {
   <div class="sp"><span class="lbl">IADC</span>${esc(p.iadc)}</div>
   <div class="sp stk">${stock}</div>
   <div class="pr">${price}</div>
-  <div class="ac"><button class="add ${c ? 'on' : ''}" type="button" data-add="${p.id}" aria-pressed="${c}">${c ? '✓ В заявке' : 'В заявку'}</button><button class="lk" type="button" data-open="${p.id}">Паспорт</button></div>
+  <div class="ac"><button class="add ${c ? 'on' : ''}" type="button" data-add="${p.id}" aria-pressed="${c}">${c ? '✓ В заявке' : 'В заявку'}</button><button class="cm ${cmp.includes(p.id) ? 'on' : ''}" type="button" data-cmp="${p.id}" aria-pressed="${cmp.includes(p.id)}">${cmp.includes(p.id) ? '✓ Сравнение' : 'Сравнить'}</button><button class="lk" type="button" data-open="${p.id}">Паспорт</button></div>
 </article>`;
 }
 
@@ -110,9 +110,35 @@ function openQV(id) {
   $('#qvb').innerHTML = `<div class="qv"><div><div class="qm" id="qm">${pic(p, 1)}</div>${p.ph && p.ph.n > 1 ? `<div class="qt">${Array.from({ length: p.ph.n }, (_, i) => `<button type="button" data-img="${i}" data-pid="${p.id}" aria-pressed="${!i}" aria-label="Фото ${i + 1}">${PH.frame(p, i)}</button>`).join('')}</div>` : ''}</div>
   <div class="qi"><span class="lbl">Паспорт изделия · ${p.code}</span><h2>${esc(p.n)}</h2>${p.desc ? `<p class="qd">${esc(p.desc)}</p>` : ''}<p class="qp">${p.pr ? money(p.pr) + '<small>без НДС</small>' : 'Цена по запросу<small>предложение за 1 рабочий день</small>'}</p>
   <table class="spec"><tbody>${specs(p).map(r => `<tr><th scope="row">${r[0]}</th><td>${esc(r[1])}</td></tr>`).join('')}</tbody></table>
-  <div class="qb"><button class="btn" type="button" data-add="${id}">${c ? '✓ В заявке' : 'Добавить в заявку'}</button><a class="btn ghost" href="index.html#request">Перейти к заявке</a></div></div></div>`;
+  <div class="qb"><button class="btn" type="button" data-add="${id}">${c ? '✓ В заявке' : 'Добавить в заявку'}</button><button class="btn ghost" type="button" data-cmp="${id}">${cmp.includes(id) ? '✓ В сравнении' : 'Сравнить'}</button><a class="btn ghost" href="index.html#request">Перейти к заявке</a></div></div></div>`;
   const d = $('#qv'); if (!d.open) d.showModal();
 }
+
+/* сравнение */
+function renderCmp() { $$('.cmpN').forEach(e => { e.textContent = cmp.length; }); $('#cmpFab').hidden = !cmp.length; }
+function toggleCmp(id) {
+  const i = cmp.indexOf(id);
+  if (i > -1) { cmp.splice(i, 1); toast('Убрано из сравнения'); }
+  else { if (cmp.length >= 4) { toast('Сравнить можно до четырёх позиций'); return; } cmp.push(id); toast('Добавлено к сравнению'); }
+  keep('persp-cmp', cmp); renderCmp(); render(false); if ($('#qv').open) openQV(id); if ($('#cmp').open) { cmp.length ? openCmp() : $('#cmp').close(); }
+}
+function openCmp() {
+  if (!cmp.length) return;
+  const ps = cmp.map(byId), rs = specs(ps[0]).map((r, i) => [r[0], ...ps.map(p => specs(p)[i][1])]);
+  rs.push(['Цена', ...ps.map(p => p.pr ? money(p.pr) : 'По запросу')]);
+  $('#cmpBody').innerHTML = `<div class="cmh"><span class="lbl">Сравнение · ${pz(ps.length)}</span><button type="button" class="rmall" data-rmall>Очистить сравнение</button></div><div class="cscr"><table class="cmpt"><thead><tr><th></th>${ps.map(p => `<th scope="col"><div class="ch"><button type="button" class="rmx" data-rmc="${p.id}" aria-label="Убрать из сравнения: ${esc(p.n)}" title="Убрать из сравнения">×</button><span class="ca">${pic(p)}</span>${esc(p.n)}<button type="button" class="rmt" data-rmc="${p.id}">Убрать из сравнения</button></div></th>`).join('')}</tr></thead><tbody>${rs.map(r => `<tr class="${new Set(r.slice(1)).size > 1 ? 'df' : ''}"><th scope="row">${r[0]}</th>${r.slice(1).map(v => `<td>${esc(v)}</td>`).join('')}</tr>`).join('')}</tbody></table></div><p class="qd">Оранжевым отмечены строки, где модели различаются.</p>`;
+  const d = $('#cmp'); if (!d.open) d.showModal();
+}
+$('#cmpFab').addEventListener('click', openCmp);
+$('#cmp').addEventListener('click', e => {
+  if (e.target === e.currentTarget || e.target.closest('[data-close]')) { $('#cmp').close(); return; }
+  if (e.target.closest('[data-rmall]')) { cmp.length = 0; keep('persp-cmp', cmp); renderCmp(); render(false); $('#cmp').close(); toast('Сравнение очищено'); return; }
+  const b = e.target.closest('[data-rmc]'); if (b) toggleCmp(b.dataset.rmc);
+});
+/* меню на мобильных */
+$('#burger').addEventListener('click', () => { const o = document.body.classList.toggle('menu'); $('#burger').setAttribute('aria-expanded', o); });
+$$('#mpanel a').forEach(a => a.addEventListener('click', () => document.body.classList.remove('menu')));
+addEventListener('keydown', e => { if (e.key === 'Escape') document.body.classList.remove('menu'); });
 
 /* события */
 $('#tabs').addEventListener('click', e => { const b = e.target.closest('[data-t]'); if (!b) return; F.t = b.dataset.t; F.g = ''; F.body.clear(); render(); b.scrollIntoView({ inline: 'nearest', block: 'nearest' }); scrollTo({ top: Math.min(scrollY, $('.lay').offsetTop - 130) }); });
@@ -132,6 +158,7 @@ document.addEventListener('click', e => {
   if (e.target.closest('#mb')) { shown += page(); render(false); return; }
   if (e.target.closest('#clr2')) { clearAll(); return; }
   const o = e.target.closest('[data-open]'); if (o) { e.preventDefault(); openQV(o.dataset.open); return; }
+  const m = e.target.closest('[data-cmp]'); if (m) { toggleCmp(m.dataset.cmp); return; }
   const a = e.target.closest('[data-add]'); if (a) { const id = a.dataset.add; if (cart[id]) { delete cart[id]; toast('Убрано из заявки'); } else { cart[id] = 1; toast('Добавлено в заявку: ' + byId(id).code); } keep('persp-cart', cart); renderCart(); render(false); if ($('#qv').open) openQV(id); return; }
   const g = e.target.closest('[data-img]'); if (g) { $('#qm').innerHTML = PH.frame(byId(g.dataset.pid), +g.dataset.img); $$('.qt button').forEach(x => x.setAttribute('aria-pressed', x === g)); }
 });
@@ -139,8 +166,8 @@ $('#qv').addEventListener('click', e => { if (e.target === e.currentTarget || e.
 $('#fbtn').addEventListener('click', () => $('#side').classList.add('open'));
 $('#sx').addEventListener('click', () => $('#side').classList.remove('open'));
 addEventListener('hashchange', () => { readHash(); render(); });
-addEventListener('storage', e => { if (e.key === 'persp-cart') { cart = load('persp-cart', {}); renderCart(); render(false); } });
+addEventListener('storage', e => { if (e.key === 'persp-cmp') { cmp = load('persp-cmp', []).filter(id => byId(id)); renderCmp(); render(false); } if (e.key === 'persp-cart') { cart = load('persp-cart', {}); renderCart(); render(false); } });
 
 $('#cnt').textContent = `${pz(P.length)} в ${typeOrder.length} группах · ${P.filter(p => p.ph).length} с фото · паспорт к каждой позиции`;
-readHash(); renderCart(); render();
+readHash(); renderCart(); renderCmp(); render();
 }

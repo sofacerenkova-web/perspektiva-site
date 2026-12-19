@@ -27,7 +27,7 @@ let tt; function toast(m) { const t = $('#toast'); t.textContent = m; t.classLis
 const CI = { cone: 'tri', pdc: 'pdc', core: 'core', calib: 'stab', hammer: 'dth', sub: 'sub', parts: 'drag' };
 const cimg = (k, a) => `<img src="img/cat/${k}.webp" alt="${a}" loading="lazy" decoding="async" width="720" height="720">`;
 const VED = [['cone', 'cone', 'Шарошечные долота', 'Твёрдые и перемежающиеся породы, IADC от 1xx до 8xx'], ['pdc', 'pdc5', 'Долота PDC', 'Мягкие и средние породы, длинный рейс на ВЗД'], ['core', 'diamond', 'Коронки и бурголовки', 'Колонковое бурение и отбор керна'], ['calib', 'calib', 'Калибраторы', 'Держат диаметр ствола и центрируют компоновку'], ['hammer', 'hammer', 'Пневмоударники', 'Взрывные скважины на карьерах, вода в скале'], ['sub', 'sub', 'Переводники', 'С любой резьбы на любую, ГОСТ и API'], ['parts', 'cutter', 'Резцы и оснастка', 'Резцы PDC, кернорватели, доски для отворота']];
-$('#ved').innerHTML = `<div class="nc hi"><span class="ni">${cimg('tri', 'Шарошечное долото')}</span><span class="n">Подбор</span><b>Не знаете точный тип долота?</b><small>Ответьте на три вопроса о разрезе, и мы покажем подходящий инструмент с объяснением.</small><a class="btn" href="#wizard">Подобрать по породе</a></div>` + VED.map((v, i) => { const l = P.filter(p => p.t === v[0] && p.art !== 'cutter'), ds = l.map(p => p.d); return `<button class="nc" type="button" data-t="${v[0]}"><span class="ni">${cimg(CI[v[0]], v[2])}</span><span class="n">${String(i + 1).padStart(2, '0')}</span><b>${v[2]}</b><small>${v[3]}</small><em>${ds.length ? 'Ø ' + num(Math.min(...ds)) + '–' + num(Math.max(...ds)) + ' мм · ' : ''}${pz(P.filter(p => p.t === v[0]).length)}</em></button>`; }).join('');
+$('#ved').innerHTML = VED.map((v, i) => { const l = P.filter(p => p.t === v[0] && p.art !== 'cutter'), ds = l.map(p => p.d); return `<button class="nc" type="button" data-t="${v[0]}"><span class="ni">${cimg(CI[v[0]], v[2])}</span><span class="n">${String(i + 1).padStart(2, '0')}</span><b>${v[2]}</b><small>${v[3]}</small><em>${ds.length ? 'Ø ' + num(Math.min(...ds)) + '–' + num(Math.max(...ds)) + ' мм · ' : ''}${pz(P.filter(p => p.t === v[0]).length)}</em></button>`; }).join('') + `<div class="nc hi"><span class="ni">${cimg('tri', 'Шарошечное долото')}</span><span class="n">Подбор</span><b>Не знаете точный тип долота?</b><small>Ответьте на три вопроса о разрезе, и мы покажем подходящий инструмент с объяснением.</small><a class="btn" href="#wizard">Подобрать по породе</a></div>`;
 $('#tiles').innerHTML = [['t_groups', '7', 'групп бурового инструмента', ''], ['t_params', '13', 'параметров в паспорте каждой позиции', ''], ['t_ind', '4', 'отрасли: нефть и газ, вода, геологоразведка, карьеры', ''], ['t_day', '1 день', 'на подбор и коммерческое предложение', ' o']].map(t => `<div class="tl${t[3]}"><b>${t[1]}</b><span>${t[2]}</span></div>`).join('');
 $('#ved').addEventListener('click', e => { const b = e.target.closest('.nc[data-t]'); if (!b) return; location.href = 'catalog.html#t=' + b.dataset.t; });
 
@@ -130,16 +130,19 @@ $$('dialog').forEach(d => d.addEventListener('click', e => { if (e.target === d)
 $$('[data-close]').forEach(b => b.addEventListener('click', () => b.closest('dialog').close()));
 
 /* ---------- сравнение ---------- */
-function renderCmp() { $$('.cmpN').forEach(e => { e.textContent = cmp.length; }); $('#cmpLink').hidden = !cmp.length; }
-$('#cmpLink').addEventListener('click', openCmp);
+function renderCmp() { $$('.cmpN').forEach(e => { e.textContent = cmp.length; }); $('#cmpLink').hidden = !cmp.length; const f = $('#cmpFab'); if (f) f.hidden = !cmp.length; }
+$('#cmpLink').addEventListener('click', openCmp); $('#cmpFab') && $('#cmpFab').addEventListener('click', openCmp);
 function openCmp() {
   if (!cmp.length) return;
   const ps = cmp.map(byId), rs = specRows(ps[0]).map((r, i) => [r[0], ...ps.map(p => specRows(p)[i][1])]);
   rs.push(['Цена', ...ps.map(p => p.pr ? money(p.pr) : 'По запросу')]);
-  $('#cmpBody').innerHTML = `<p class="mono lbl">Сравнение · ${pz(ps.length)}</p><div class="scroll"><table class="cmpt"><thead><tr><th></th>${ps.map(p => `<th scope="col"><span class="ca">${pic(p, 1)}</span>${esc(p.n)}<button type="button" class="lnk" data-rmc="${p.id}">Убрать</button></th>`).join('')}</tr></thead><tbody>${rs.map(r => `<tr class="${new Set(r.slice(1)).size > 1 ? 'df' : ''}"><th scope="row">${r[0]}</th>${r.slice(1).map(v => `<td>${esc(v)}</td>`).join('')}</tr>`).join('')}</tbody></table></div><p class="demo">Отмечены строки, где модели различаются.</p>`;
+  $('#cmpBody').innerHTML = `<div class="cmh"><p class="mono lbl">Сравнение · ${pz(ps.length)}</p><button type="button" class="rmall" data-rmall>Очистить сравнение</button></div><div class="scroll"><table class="cmpt"><thead><tr><th></th>${ps.map(p => `<th scope="col"><div class="ch"><button type="button" class="rmx" data-rmc="${p.id}" aria-label="Убрать из сравнения: ${esc(p.n)}" title="Убрать из сравнения">×</button><span class="ca">${pic(p, 1)}</span>${esc(p.n)}<button type="button" class="rmt" data-rmc="${p.id}">Убрать из сравнения</button></div></th>`).join('')}</tr></thead><tbody>${rs.map(r => `<tr class="${new Set(r.slice(1)).size > 1 ? 'df' : ''}"><th scope="row">${r[0]}</th>${r.slice(1).map(v => `<td>${esc(v)}</td>`).join('')}</tr>`).join('')}</tbody></table></div><p class="demo">Отмечены строки, где модели различаются.</p>`;
   if (!$('#cmp').open) $('#cmp').showModal();
 }
-$('#cmpBody').addEventListener('click', e => { const b = e.target.closest('[data-rmc]'); if (!b) return; toggleCmp(b.dataset.rmc); cmp.length ? openCmp() : $('#cmp').close(); });
+$('#cmpBody').addEventListener('click', e => {
+  if (e.target.closest('[data-rmall]')) { cmp.length = 0; keep('persp-cmp', cmp); render(); renderCmp(); $('#cmp').close(); toast('Сравнение очищено'); return; }
+  const b = e.target.closest('[data-rmc]'); if (!b) return; toggleCmp(b.dataset.rmc); toast('Убрано из сравнения'); cmp.length ? openCmp() : $('#cmp').close();
+});
 
 /* ---------- подбор по породе ---------- */
 const W = { rock: '', use: '', band: '' };

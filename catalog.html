@@ -209,7 +209,33 @@ dialog::backdrop{background:rgba(14,25,49,.7);backdrop-filter:blur(4px)}
 .hd{background-image:radial-gradient(40% 200% at 70% 0%,rgba(255,255,255,.08),transparent 70%),linear-gradient(90deg,#14213d,#1c2d52 60%,#14213d)}
 .tabs{background-image:radial-gradient(40% 200% at 50% 0%,rgba(255,255,255,.07),transparent 70%),linear-gradient(90deg,#0e1931,#18284f 50%,#0e1931)}
 .ft{background-image:radial-gradient(50% 120% at 85% 0%,rgba(255,255,255,.10),transparent 70%),radial-gradient(80% 140% at 85% 0%,rgba(80,125,210,.28),transparent 62%),linear-gradient(180deg,#132245,#0e1931)}
-@media(max-width:760px){.top::before{background-image:url(img/cat-top-m.webp);background-position:60% 50%}}.cnt{min-height:43px}#tabs{min-height:52px}</style>
+@media(max-width:760px){.top::before{background-image:url(img/cat-top-m.webp);background-position:60% 50%}}.cnt{min-height:43px}#tabs{min-height:52px}
+/* меню на мобильных */
+.burger{display:none;width:44px;height:44px;border:1px solid rgba(255,255,255,.2);background:none;color:#fff;position:relative;flex:none}
+.burger i{position:absolute;left:12px;right:12px;height:1.5px;background:currentColor;transition:transform .3s var(--ease),opacity .2s}
+.burger i:nth-child(1){top:15px}.burger i:nth-child(2){top:21px}.burger i:nth-child(3){top:27px}
+.menu .burger i:nth-child(1){transform:translateY(6px) rotate(45deg)}.menu .burger i:nth-child(2){opacity:0}.menu .burger i:nth-child(3){transform:translateY(-6px) rotate(-45deg)}
+#mpanel{position:fixed;inset:0;z-index:49;background:var(--navy);padding:96px 20px 32px;display:none;flex-direction:column;overflow-y:auto}
+#mpanel a{font:700 20px/1.2 var(--f);text-transform:uppercase;color:#eef1f6;text-decoration:none;padding:16px 0;border-bottom:1px solid rgba(147,162,182,.2)}#mpanel a[aria-current]{color:var(--acc)}
+.menu #mpanel{display:flex}.menu{overflow:hidden}
+@media(max-width:980px){.burger{display:block}}
+/* сравнение */
+.ac .cm{border:1px solid var(--line2);background:#fff;color:var(--ink);font:600 12px/16px var(--f);padding:8px 10px;cursor:pointer}.ac .cm.on{border-color:var(--acc);color:var(--acc)}
+#cmpBody{padding:32px}.cmh{display:flex;align-items:center;justify-content:space-between;gap:16px;padding-right:48px;flex-wrap:wrap}
+.rmall{background:none;border:1px solid var(--line2);padding:8px 12px;font:600 13px/16px var(--f);color:var(--ink);cursor:pointer}.rmall:hover{border-color:var(--acc);color:var(--acc)}
+.cscr{overflow-x:auto;margin-top:16px;-webkit-overflow-scrolling:touch}
+.cmpt{width:100%;border-collapse:collapse;font-size:13px;min-width:560px;border-top:2px solid var(--ink)}.cmpt th,.cmpt td{padding:10px 12px 10px 0;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
+.cmpt thead th{font:700 14px/20px var(--f);min-width:150px}.cmpt tbody th{color:var(--mute);font-weight:500;white-space:nowrap}.cmpt td{font-weight:600}
+.cmpt tr.df th{color:var(--acc)}.cmpt tr.df td{background:rgba(221,91,34,.07)}
+.ch{position:relative;padding-right:32px}.ch .ca{display:block;width:80px;height:80px;margin-bottom:8px}.ch .ca img,.ch .ca svg{width:100%;height:100%;object-fit:contain}
+.rmx{position:absolute;top:0;right:4px;width:28px;height:28px;border-radius:50%;border:1px solid var(--line2);background:#fff;color:var(--ink);font:400 18px/1 var(--f);cursor:pointer;display:grid;place-items:center}.rmx:hover{background:var(--acc);border-color:var(--acc);color:#fff}
+.rmt{display:block;margin-top:8px;background:none;border:0;padding:0;font:500 12px/16px var(--f);color:var(--mute);text-decoration:underline;cursor:pointer}
+.cmpfab{position:fixed;left:20px;bottom:20px;z-index:61;display:flex;align-items:center;gap:8px;background:#14213d;color:#fff;border:0;border-radius:999px;padding:12px 16px;font:600 14px/20px var(--f);box-shadow:0 8px 24px rgba(14,25,49,.35);cursor:pointer}.cmpfab[hidden]{display:none}.cb.show~.cmpfab{bottom:88px}.cmpfab b{background:var(--acc);border-radius:999px;min-width:22px;padding:0 6px;text-align:center}
+/* паспорт и сравнение на мобильных: на весь экран */
+dialog{overflow-x:hidden}.qv>*{min-width:0}.spec td{overflow-wrap:anywhere}
+@media(max-width:760px){dialog{width:100vw;max-width:100vw;height:100dvh;max-height:100dvh;margin:0}.qx{position:sticky;top:0;float:right;margin-left:-48px}.qv{padding:56px 16px 96px}.qi h2{font-size:22px}.qm{padding:12px}.qb .btn{flex:1 1 100%;justify-content:center}#cmpBody{padding:56px 16px 96px}.cmpfab{left:16px;bottom:16px}.cb.show~.cmpfab{bottom:148px}.cb span{white-space:nowrap}}
+.cb{visibility:hidden;transition:transform .45s var(--ease),visibility 0s .45s}.cb.show{visibility:visible;transition:transform .45s var(--ease)}
+</style>
 </head>
 <body>
 <header class="hd">
@@ -218,8 +244,10 @@ dialog::backdrop{background:rgba(14,25,49,.7);backdrop-filter:blur(4px)}
     <nav aria-label="Разделы"><a href="index.html#ved-s">Номенклатура</a><a href="catalog.html" aria-current="page">Каталог</a><a href="index.html#wizard">Подбор</a><a href="index.html#iadc">IADC</a><a href="index.html#geo">Доставка</a><a href="index.html#faq">Вопросы</a></nav>
     <a class="hcart" href="index.html#request">Заявка <b id="hc">0</b></a>
     <a class="btn sm" href="index.html#request">Отправить заявку</a>
+    <button class="burger" type="button" id="burger" aria-label="Меню" aria-expanded="false" aria-controls="mpanel"><i></i><i></i><i></i></button>
   </div>
 </header>
+<nav id="mpanel" aria-label="Меню"><a href="index.html">Главная</a><a href="catalog.html" aria-current="page">Каталог</a><a href="index.html#ved-s">Номенклатура</a><a href="index.html#wizard">Подбор по породе</a><a href="index.html#iadc">Расшифровка IADC</a><a href="index.html#geo">Доставка</a><a href="index.html#faq">Вопросы</a><a href="index.html#request">Заявка</a></nav>
 
 <section class="top">
   <div class="wrap">
@@ -267,11 +295,13 @@ dialog::backdrop{background:rgba(14,25,49,.7);backdrop-filter:blur(4px)}
 
 <div class="cb" id="cb" role="status"><span>В заявке: <b id="cbn">0</b></span><a class="btn sm" href="index.html#request">Оформить заявку</a></div>
 <dialog id="qv" aria-label="Паспорт изделия"><button class="qx" type="button" data-close aria-label="Закрыть">×</button><div id="qvb"></div></dialog>
+<button type="button" class="cmpfab" id="cmpFab" hidden>Сравнение <b class="cmpN">0</b></button>
+<dialog id="cmp" aria-label="Сравнение моделей"><button class="qx" type="button" data-close aria-label="Закрыть">×</button><div id="cmpBody"></div></dialog>
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
-<script defer src="real.js?v=12191749"></script>
-<script defer src="ph.js?v=12191749"></script>
-<script defer src="data.js?v=12191749"></script>
-<script defer src="cat.js?v=12191749"></script>
+<script defer src="real.js?v=12191806"></script>
+<script defer src="ph.js?v=12191806"></script>
+<script defer src="data.js?v=12191806"></script>
+<script defer src="cat.js?v=12191806"></script>
 </body>
 </html>
