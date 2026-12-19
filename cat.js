@@ -122,11 +122,21 @@ function toggleCmp(id) {
   else { if (cmp.length >= 4) { toast('Сравнить можно до четырёх позиций'); return; } cmp.push(id); toast('Добавлено к сравнению'); }
   keep('persp-cmp', cmp); renderCmp(); render(false); if ($('#qv').open) openQV(id); if ($('#cmp').open) { cmp.length ? openCmp() : $('#cmp').close(); }
 }
+
+let cmpDiff = false;
+const cmpMQ = matchMedia('(max-width:760px)');
+function cmpMobile(ps, rs) {
+  const n = ps.length, rows = cmpDiff ? rs.filter(r => new Set(r.slice(1)).size > 1) : rs;
+  return `<div class="cmm" style="--n:${n}"><div class="cmmh"><span class="lbl">Сравнение · ${pz(n)}</span><div class="cmmb"><label class="cmd"><input type="checkbox" data-cdiff ${cmpDiff ? 'checked' : ''}> Только различия</label><button type="button" class="rmall" data-rmall>Очистить</button></div>${n > 2 ? '<p class="cmhint">Листайте вбок, чтобы увидеть все позиции →</p>' : ''}</div>
+  <div class="cmg"><div class="cmhd">${ps.map(p => `<div class="cmc"><button type="button" class="rmx" data-rmc="${p.id}" aria-label="Убрать из сравнения: ${esc(p.n)}">×</button><span class="ca">${pic(p)}</span><b>${esc(p.n)}</b></div>`).join('')}</div>
+  ${rows.length ? rows.map(r => `<div class="cml${new Set(r.slice(1)).size > 1 ? ' df' : ''}"><span>${r[0]}</span></div><div class="cmr${new Set(r.slice(1)).size > 1 ? ' df' : ''}">${r.slice(1).map(v => `<div class="cmc">${esc(v)}</div>`).join('')}</div>`).join('') : '<div class="cml"><span>Позиции совпадают по всем характеристикам</span></div>'}</div></div>`;
+}
 function openCmp() {
   if (!cmp.length) return;
   const ps = cmp.map(byId), rs = specs(ps[0]).map((r, i) => [r[0], ...ps.map(p => specs(p)[i][1])]);
   rs.push(['Цена', ...ps.map(p => p.pr ? money(p.pr) : 'По запросу')]);
   $('#cmpBody').innerHTML = `<div class="cmh"><span class="lbl">Сравнение · ${pz(ps.length)}</span><button type="button" class="rmall" data-rmall>Очистить сравнение</button></div><div class="cscr"><table class="cmpt"><thead><tr><th></th>${ps.map(p => `<th scope="col"><div class="ch"><button type="button" class="rmx" data-rmc="${p.id}" aria-label="Убрать из сравнения: ${esc(p.n)}" title="Убрать из сравнения">×</button><span class="ca">${pic(p)}</span>${esc(p.n)}<button type="button" class="rmt" data-rmc="${p.id}">Убрать из сравнения</button></div></th>`).join('')}</tr></thead><tbody>${rs.map(r => `<tr class="${new Set(r.slice(1)).size > 1 ? 'df' : ''}"><th scope="row">${r[0]}</th>${r.slice(1).map(v => `<td>${esc(v)}</td>`).join('')}</tr>`).join('')}</tbody></table></div><p class="qd">Оранжевым отмечены строки, где модели различаются.</p>`;
+  if (cmpMQ.matches) { $('#cmpBody').innerHTML = cmpMobile(ps, rs); $('#cmp').classList.add('m'); } else $('#cmp').classList.remove('m');
   const d = $('#cmp'); if (!d.open) d.showModal();
 }
 $('#cmpFab').addEventListener('click', openCmp);
@@ -169,5 +179,7 @@ addEventListener('hashchange', () => { readHash(); render(); });
 addEventListener('storage', e => { if (e.key === 'persp-cmp') { cmp = load('persp-cmp', []).filter(id => byId(id)); renderCmp(); render(false); } if (e.key === 'persp-cart') { cart = load('persp-cart', {}); renderCart(); render(false); } });
 
 $('#cnt').textContent = `${pz(P.length)} в ${typeOrder.length} группах · ${P.filter(p => p.ph).length} с фото · паспорт к каждой позиции`;
+$('#cmpBody').addEventListener('change', e => { if (e.target.matches('[data-cdiff]')) { cmpDiff = e.target.checked; openCmp(); } });
+cmpMQ.addEventListener('change', () => { if ($('#cmp').open) openCmp(); });
 readHash(); renderCart(); renderCmp(); render();
 }

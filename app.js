@@ -132,11 +132,21 @@ $$('[data-close]').forEach(b => b.addEventListener('click', () => b.closest('dia
 /* ---------- сравнение ---------- */
 function renderCmp() { $$('.cmpN').forEach(e => { e.textContent = cmp.length; }); $('#cmpLink').hidden = !cmp.length; const f = $('#cmpFab'); if (f) f.hidden = !cmp.length; }
 $('#cmpLink').addEventListener('click', openCmp); $('#cmpFab') && $('#cmpFab').addEventListener('click', openCmp);
+
+let cmpDiff = false;
+const cmpMQ = matchMedia('(max-width:760px)');
+function cmpMobile(ps, rs) {
+  const n = ps.length, rows = cmpDiff ? rs.filter(r => new Set(r.slice(1)).size > 1) : rs;
+  return `<div class="cmm" style="--n:${n}"><div class="cmmh"><span class="mono lbl">Сравнение · ${pz(n)}</span><div class="cmmb"><label class="cmd"><input type="checkbox" data-cdiff ${cmpDiff ? 'checked' : ''}> Только различия</label><button type="button" class="rmall" data-rmall>Очистить</button></div>${n > 2 ? '<p class="cmhint">Листайте вбок, чтобы увидеть все позиции →</p>' : ''}</div>
+  <div class="cmg"><div class="cmhd">${ps.map(p => `<div class="cmc"><button type="button" class="rmx" data-rmc="${p.id}" aria-label="Убрать из сравнения: ${esc(p.n)}">×</button><span class="ca">${pic(p, 1)}</span><b>${esc(p.n)}</b></div>`).join('')}</div>
+  ${rows.length ? rows.map(r => `<div class="cml${new Set(r.slice(1)).size > 1 ? ' df' : ''}"><span>${r[0]}</span></div><div class="cmr${new Set(r.slice(1)).size > 1 ? ' df' : ''}">${r.slice(1).map(v => `<div class="cmc">${esc(v)}</div>`).join('')}</div>`).join('') : '<div class="cml"><span>Позиции совпадают по всем характеристикам</span></div>'}</div></div>`;
+}
 function openCmp() {
   if (!cmp.length) return;
   const ps = cmp.map(byId), rs = specRows(ps[0]).map((r, i) => [r[0], ...ps.map(p => specRows(p)[i][1])]);
   rs.push(['Цена', ...ps.map(p => p.pr ? money(p.pr) : 'По запросу')]);
   $('#cmpBody').innerHTML = `<div class="cmh"><p class="mono lbl">Сравнение · ${pz(ps.length)}</p><button type="button" class="rmall" data-rmall>Очистить сравнение</button></div><div class="scroll"><table class="cmpt"><thead><tr><th></th>${ps.map(p => `<th scope="col"><div class="ch"><button type="button" class="rmx" data-rmc="${p.id}" aria-label="Убрать из сравнения: ${esc(p.n)}" title="Убрать из сравнения">×</button><span class="ca">${pic(p, 1)}</span>${esc(p.n)}<button type="button" class="rmt" data-rmc="${p.id}">Убрать из сравнения</button></div></th>`).join('')}</tr></thead><tbody>${rs.map(r => `<tr class="${new Set(r.slice(1)).size > 1 ? 'df' : ''}"><th scope="row">${r[0]}</th>${r.slice(1).map(v => `<td>${esc(v)}</td>`).join('')}</tr>`).join('')}</tbody></table></div><p class="demo">Отмечены строки, где модели различаются.</p>`;
+  if (cmpMQ.matches) { $('#cmpBody').innerHTML = cmpMobile(ps, rs); $('#cmp').classList.add('m'); } else $('#cmp').classList.remove('m');
   if (!$('#cmp').open) $('#cmp').showModal();
 }
 $('#cmpBody').addEventListener('click', e => {
@@ -284,4 +294,6 @@ addEventListener('claude:export', e => e.detail?.setRows?.('#tbody', P.map(p => 
 if (FAQ.length > 5) { const b = document.createElement('button'); b.type = 'button'; b.className = 'btn ghost qmore'; b.textContent = `Ещё ${FAQ.length - 5} вопросов`; $('#qs').after(b); b.addEventListener('click', () => { $('#qs').classList.add('all'); b.remove(); }); }
 renderFilters(); render(); renderCart(); renderCmp(); wizRender(); iadcDraw();
 matchMedia('(max-width:1060px)').addEventListener('change', render);
+$('#cmpBody').addEventListener('change', e => { if (e.target.matches('[data-cdiff]')) { cmpDiff = e.target.checked; openCmp(); } });
+cmpMQ.addEventListener('change', () => { if ($('#cmp').open) openCmp(); });
 }

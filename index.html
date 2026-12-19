@@ -794,10 +794,10 @@ dialog[open]{animation:dlg .45s var(--ease)}@keyframes dlg{from{opacity:0;transf
 <dialog id="k" aria-label="Поиск по каталогу"><div class="kh"><svg width="18" height="18" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><circle cx="7" cy="7" r="5"/><path d="m11 11 4 4"/></svg><label for="kq" class="sr-only">Поиск</label><input id="kq" placeholder="Диаметр, IADC, резьба, артикул или раздел" autocomplete="off"></div><ul id="kres"></ul></dialog>
 <div id="toast" role="status"></div>
 
-<script defer src="real.js?v=12191808"></script><script defer src="ph.js?v=12191808"></script>
-<script defer src="data.js?v=12191808"></script>
-<script defer src="app.js?v=12191808"></script>
-<script>/* карта грузится, только когда до неё доскроллили */(function(){var g=document.getElementById('geo');if(!g)return;var go=function(){var a=document.createElement('script');a.src='geo-data.js?v=12191808';a.onload=function(){var b=document.createElement('script');b.src='geo.js?v=12191808';document.body.appendChild(b)};document.body.appendChild(a)};if(!('IntersectionObserver'in window)){go();return}var o=new IntersectionObserver(function(e){if(e[0].isIntersecting){o.disconnect();go()}},{rootMargin:'1200px 0px'});o.observe(g);if(location.hash==='#geo')go()})();</script>
+<script defer src="real.js?v=12191814"></script><script defer src="ph.js?v=12191814"></script>
+<script defer src="data.js?v=12191814"></script>
+<script defer src="app.js?v=12191814"></script>
+<script>/* карта грузится, только когда до неё доскроллили */(function(){var g=document.getElementById('geo');if(!g)return;var go=function(){var a=document.createElement('script');a.src='geo-data.js?v=12191814';a.onload=function(){var b=document.createElement('script');b.src='geo.js?v=12191814';document.body.appendChild(b)};document.body.appendChild(a)};if(!('IntersectionObserver'in window)){go();return}var o=new IntersectionObserver(function(e){if(e[0].isIntersecting){o.disconnect();go()}},{rootMargin:'1200px 0px'});o.observe(g);if(location.hash==='#geo')go()})();</script>
 <script type="module">const h=self.claude?.hot,$=i=>document.getElementById(i),v=e=>/checkbox|radio/.test(e.type)?e.checked:e.value,was={},t={},L=new Promise(r=>addEventListener('DOMContentLoaded',r)).then(()=>document.querySelectorAll('#form input,#form textarea').forEach(e=>{if(/^[cr]|-o/.test(e.type)||!/[^a-z](file|select-m.*|pass(wd|words?|code|phrase|port)?|pwd|[a-z]*(secret|token)|(api|private)[\W_]*keys?|cc(n.*)?|(credit|debit)?card(n.*)?|cv[vc]|security[\W_]*(code|num.*)|ssn|iban|pin(code)?|t?otp|(account|routing)[\W_]*n(um(ber)?|o)|one-time)[^a-z]/i.test(['',e.type,e.id,e.name,e.autocomplete,e.ariaLabel,e.placeholder,e.labels?.[0]?.textContent,''].join().replace(/[A-Z]+/g,c=>' '+c)))was[e.id]=v(e)}));let n=0;for(const x of['keydown','pointerdown'])addEventListener(x,e=>e.isTrusted&&(n=0),true);addEventListener('input',e=>{t[e.target.id]=1;h?.snapshot(()=>({_:Object.keys(t).filter(i=>i in was&&$(i)).map(i=>[i,was[i],v($(i))]),n:n+1}))},true);h?.ready(async d=>{await L;if((n=d.n|0)<9)d._?.forEach(([i,a,b])=>{const e=$(i),c=e&&v(e);if(e&&was[i]===a&&c!==b)if(b===!!b)e.click();else if(e.value=b,e.value!==b)e.value=c;else for(const x of['input','change'])e.dispatchEvent(new Event(x,{bubbles:true}))})})</script>
 
 <style id="fit">
@@ -1002,6 +1002,27 @@ body{font-variant-numeric:tabular-nums}
 .foot{background-image:radial-gradient(50% 90% at 85% 0%,rgba(255,255,255,.10),transparent 70%),radial-gradient(80% 120% at 85% 0%,rgba(80,125,210,.28),transparent 62%),linear-gradient(180deg,#132245,#0e1931)}
 .nc.hi,.ipan,.eng,.tl{background-image:radial-gradient(70% 60% at 100% 0%,rgba(255,255,255,.16),transparent 70%),radial-gradient(110% 80% at 100% 0%,rgba(90,135,215,.38),transparent 62%),linear-gradient(155deg,#1f3158,#14213d 70%)}
 .sticky,#mpanel{background-image:radial-gradient(40% 200% at 70% 0%,rgba(255,255,255,.08),transparent 70%),linear-gradient(90deg,#14213d,#1c2d52 60%,#14213d)}
+
+/* сравнение на мобильных: свайп по колонкам, подписи и шапка закреплены */
+@media(max-width:760px){
+#cmp.m{overflow:hidden;width:100vw;max-width:100vw;height:100dvh;max-height:100dvh;margin:0;padding:0}#cmp.m .qx,#cmp.m .dx{position:absolute;top:0;right:0;float:none;margin:0;z-index:6}
+#cmp.m #cmpBody{height:100dvh;overflow:auto;padding:0;scroll-snap-type:x proximity;scroll-padding-left:16px;-webkit-overflow-scrolling:touch;overscroll-behavior:contain}
+.cmm{width:max-content;min-width:100%;padding-bottom:110px}
+.cmmh{position:sticky;left:0;width:100vw;box-sizing:border-box;padding:16px 64px 8px 16px}
+.cmmb{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-top:12px}
+.cmd{display:flex;align-items:center;gap:8px;font:600 14px/20px var(--f);color:var(--ink)}.cmd input{width:18px;height:18px;accent-color:#dd5b22;margin:0}
+.cmhint{margin:10px 0 0;font:500 12px/16px var(--f);color:var(--mute)}
+.cmg{padding:0 16px}
+.cmhd,.cmr{display:grid;grid-template-columns:repeat(var(--n),min(44vw,180px));gap:0 12px}
+.cmhd{position:sticky;top:0;z-index:4;background:#fff;border-bottom:2px solid var(--ink);padding:10px 0 12px}
+.cmhd .cmc{position:relative;scroll-snap-align:start;padding-right:30px;font:700 13px/18px var(--f)}
+.cmhd .ca{display:block;width:64px;height:64px;margin-bottom:6px}.cmhd .ca img,.cmhd .ca svg{width:100%;height:100%;object-fit:contain}
+.cmhd .rmx{position:absolute;top:0;right:0;width:28px;height:28px;border-radius:50%;border:1px solid var(--line2,rgba(20,33,61,.22));background:#fff;color:var(--ink);font:400 18px/1 var(--f);display:grid;place-items:center}
+.cml{padding:12px 0 2px}.cml span{position:sticky;left:16px;display:inline-block;font:500 12px/16px var(--f);color:var(--mute);text-transform:uppercase;letter-spacing:.04em}
+.cml.df span{color:#dd5b22}
+.cmr{padding:2px 0 10px;border-bottom:1px solid var(--line,rgba(20,33,61,.1))}.cmr .cmc{font:600 14px/20px var(--f);color:var(--ink);overflow-wrap:anywhere}
+.cmr.df .cmc{background:rgba(221,91,34,.07);margin:-2px 0;padding:2px 6px}
+}
 </style>
 </body>
 </html>
