@@ -12,7 +12,7 @@ const pz = n => plural(n, 'позиция', 'позиции', 'позиций');
 const money = n => n.toLocaleString('ru-RU') + ' ₽';
 const grp = p => p.grp || TYPES[p.t];
 const byId = id => P.find(p => p.id === id);
-const pic = (p, thumb) => p.imgs ? `<img src="${thumb ? 'img/t/' + p.id + '.webp' : p.imgs[0]}" alt="${esc(p.n)}" loading="lazy" decoding="async">` : ART[p.art]();
+const pic = (p, big) => p.ph ? (big ? PH.frame(p, 0, esc(p.n)) : PH.thumb(p, esc(p.n))) : ART[p.art]();
 const BANDS = [['s', 'до 120 мм', d => d < 120], ['m', '120–170 мм', d => d >= 120 && d < 170], ['l', '170–250 мм', d => d >= 170 && d < 250], ['x', 'от 250 мм', d => d >= 250]];
 const body = p => /матрич/i.test(p.op) ? 'Матричный' : /усилен/i.test(p.op) ? 'Стальной усиленный' : /сталь/i.test(p.op) ? 'Стальной' : '';
 
@@ -32,14 +32,14 @@ function pass(p, skip) {
   if (skip !== 'rock' && F.rock.size && !p.rock.some(r => F.rock.has(r))) return false;
   if (skip !== 'use' && F.use.size && !F.use.has(p.use)) return false;
   if (skip !== 'body' && F.body.size && !F.body.has(body(p))) return false;
-  if (F.ph && !p.imgs) return false;
+  if (F.ph && !p.ph) return false;
   if (F.st && p.st !== 1 && p.st !== true) return false;
   if (F.q) { const h = [p.n, grp(p), p.iadc, p.th, p.arm, p.op, p.code, num(p.d), p.use, p.desc].join(' ').toLowerCase(); if (!F.q.toLowerCase().split(/\s+/).every(w => h.includes(w))) return false; }
   return true;
 }
-const sorters = { grp: () => 0, 'd-asc': (a, b) => a.d - b.d, 'd-desc': (a, b) => b.d - a.d, ph: (a, b) => (!!b.imgs) - (!!a.imgs), st: (a, b) => (b.st ? 1 : 0) - (a.st ? 1 : 0) };
+const sorters = { grp: () => 0, 'd-asc': (a, b) => a.d - b.d, 'd-desc': (a, b) => b.d - a.d, ph: (a, b) => (!!b.ph) - (!!a.ph), st: (a, b) => (b.st ? 1 : 0) - (a.st ? 1 : 0) };
 const typeOrder = Object.keys(TYPES);
-function list() { const l = P.filter(p => pass(p)); return F.sort === 'grp' ? l.sort((a, b) => ((!!b.imgs) - (!!a.imgs)) || (typeOrder.indexOf(a.t) - typeOrder.indexOf(b.t))) : l.sort(sorters[F.sort]); }
+function list() { const l = P.filter(p => pass(p)); return F.sort === 'grp' ? l.sort((a, b) => ((!!b.ph) - (!!a.ph)) || (typeOrder.indexOf(a.t) - typeOrder.indexOf(b.t))) : l.sort(sorters[F.sort]); }
 
 /* вкладки и подгруппы */
 function renderTabs() {
@@ -78,7 +78,7 @@ function item(p) {
   const price = p.pr ? `<b>${money(p.pr)}</b><small>без НДС</small>` : `<b>По запросу</b><small>предложение за 1 рабочий день</small>`;
   const u = p.art === 'cutter' || unit === 'in' ? '' : ' мм';
   return `<article class="it">
-  <button class="ph" type="button" data-open="${p.id}" aria-label="Паспорт: ${esc(p.n)}">${pic(p, view === 'list')}${p.imgs ? `<span class="n">${p.imgs.length} фото</span>` : ''}</button>
+  <button class="ph" type="button" data-open="${p.id}" aria-label="Паспорт: ${esc(p.n)}">${pic(p)}${p.ph ? `<span class="n">${p.ph.n} фото</span>` : ''}</button>
   <div class="nm"><b><a href="#" data-open="${p.id}" style="text-decoration:none">${esc(p.n)}</a></b><small>${p.code} · ${esc(grp(p))}</small>${p.desc ? `<p>${esc(p.desc)}</p>` : ''}</div>
   <div class="spd"><span>Ø ${dia(p)}${u}</span>${p.iadc && p.iadc !== '—' ? `<span>IADC ${esc(p.iadc)}</span>` : ''}${p.rock.length ? `<span>${p.rock.map(r => ROCK[r]).join(', ')}</span>` : ''}</div>
   <div class="sp"><span class="lbl">Ø</span>${dia(p)}${u}</div>
@@ -107,7 +107,7 @@ let tt; function toast(m) { const t = $('#toast'); t.textContent = m; t.classLis
 function specs(p) { return [['Артикул', p.code], ['Группа', grp(p)], ['Диаметр', p.art === 'cutter' ? '13,44 мм' : num(p.d) + ' мм · ' + inch(p.d)], ['Код IADC', p.iadc], ['Вооружение', p.arm], ['Корпус / опора', p.op], ['Присоединительная резьба', p.th], ['Промывка', p.fl], ['Нагрузка на долото', p.wob === '—' ? '—' : p.wob + ' тс'], ['Частота вращения', p.rpm === '—' ? '—' : p.rpm + ' об/мин'], ['Породы', p.rock.map(r => ROCK[r]).join(', ') || '—'], ['Назначение', p.use], ['Масса', p.kg == null ? 'Уточняется' : num(p.kg) + ' кг'], ['Наличие', p.st == null ? 'Уточняется' : p.st ? 'Склад в Красноярске' : 'Под заказ']]; }
 function openQV(id) {
   const p = byId(id), c = !!cart[id];
-  $('#qvb').innerHTML = `<div class="qv"><div><div class="qm" id="qm">${pic(p)}</div>${p.imgs && p.imgs.length > 1 ? `<div class="qt">${p.imgs.map((s, i) => `<button type="button" data-img="${s}" aria-pressed="${!i}" aria-label="Фото ${i + 1}"><img src="${s}" alt="" loading="lazy"></button>`).join('')}</div>` : ''}</div>
+  $('#qvb').innerHTML = `<div class="qv"><div><div class="qm" id="qm">${pic(p, 1)}</div>${p.ph && p.ph.n > 1 ? `<div class="qt">${Array.from({ length: p.ph.n }, (_, i) => `<button type="button" data-img="${i}" data-pid="${p.id}" aria-pressed="${!i}" aria-label="Фото ${i + 1}">${PH.frame(p, i)}</button>`).join('')}</div>` : ''}</div>
   <div class="qi"><span class="lbl">Паспорт изделия · ${p.code}</span><h2>${esc(p.n)}</h2>${p.desc ? `<p class="qd">${esc(p.desc)}</p>` : ''}<p class="qp">${p.pr ? money(p.pr) + '<small>без НДС</small>' : 'Цена по запросу<small>предложение за 1 рабочий день</small>'}</p>
   <table class="spec"><tbody>${specs(p).map(r => `<tr><th scope="row">${r[0]}</th><td>${esc(r[1])}</td></tr>`).join('')}</tbody></table>
   <div class="qb"><button class="btn" type="button" data-add="${id}">${c ? '✓ В заявке' : 'Добавить в заявку'}</button><a class="btn ghost" href="index.html#request">Перейти к заявке</a></div></div></div>`;
@@ -133,7 +133,7 @@ document.addEventListener('click', e => {
   if (e.target.closest('#clr2')) { clearAll(); return; }
   const o = e.target.closest('[data-open]'); if (o) { e.preventDefault(); openQV(o.dataset.open); return; }
   const a = e.target.closest('[data-add]'); if (a) { const id = a.dataset.add; if (cart[id]) { delete cart[id]; toast('Убрано из заявки'); } else { cart[id] = 1; toast('Добавлено в заявку: ' + byId(id).code); } keep('persp-cart', cart); renderCart(); render(false); if ($('#qv').open) openQV(id); return; }
-  const g = e.target.closest('[data-img]'); if (g) { $('#qm').innerHTML = `<img src="${g.dataset.img}" alt="">`; $$('.qt button').forEach(x => x.setAttribute('aria-pressed', x === g)); }
+  const g = e.target.closest('[data-img]'); if (g) { $('#qm').innerHTML = PH.frame(byId(g.dataset.pid), +g.dataset.img); $$('.qt button').forEach(x => x.setAttribute('aria-pressed', x === g)); }
 });
 $('#qv').addEventListener('click', e => { if (e.target === e.currentTarget || e.target.closest('[data-close]')) $('#qv').close(); });
 $('#fbtn').addEventListener('click', () => $('#side').classList.add('open'));
@@ -141,6 +141,6 @@ $('#sx').addEventListener('click', () => $('#side').classList.remove('open'));
 addEventListener('hashchange', () => { readHash(); render(); });
 addEventListener('storage', e => { if (e.key === 'persp-cart') { cart = load('persp-cart', {}); renderCart(); render(false); } });
 
-$('#cnt').textContent = `${pz(P.length)} в ${typeOrder.length} группах · ${P.filter(p => p.imgs).length} с фото · паспорт к каждой позиции`;
+$('#cnt').textContent = `${pz(P.length)} в ${typeOrder.length} группах · ${P.filter(p => p.ph).length} с фото · паспорт к каждой позиции`;
 readHash(); renderCart(); render();
 }

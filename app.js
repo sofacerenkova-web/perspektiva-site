@@ -5,7 +5,7 @@ const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': 
 const { TYPES, ROCK, USES, P } = window.DATA, ART = window.ART;
 const byId = id => P.find(p => p.id === id);
 const grp = p => p.grp || TYPES[p.t];
-const pic = (p, t) => p.imgs ? `<img src="${t ? 'img/t/' + p.id + '.webp' : p.imgs[0]}" alt="${esc(p.n)}" loading="lazy" decoding="async">` : ART[p.art]();
+const pic = (p, t, big) => p.ph ? (big ? PH.frame(p, 0, esc(p.n)) : PH.thumb(p, esc(p.n))) : ART[p.art]();
 
 /* ---------- единицы ---------- */
 let unit = 'mm';
@@ -78,7 +78,7 @@ function rowT(p) {
   return `<tr><td class="tn"><button type="button" data-open="${p.id}" aria-label="Паспорт: ${esc(p.n)}">${pic(p, 1)}</button></td><td class="tnm"><button type="button" data-open="${p.id}">${esc(p.n)}</button><small><span class="mono">${p.code}</span> · ${esc(grp(p))}</small></td><td class="mono r">${dia(p)}</td><td class="mono">${esc(p.iadc)}</td><td class="mono tth">${esc(p.th)}</td><td>${stock(p)}</td><td class="pr r">${price(p)}</td><td class="r">${acts(p)}</td></tr>`;
 }
 function sheet(p, i) {
-  return `<article class="sh"><button class="fig" type="button" data-open="${p.id}" aria-label="Паспорт: ${esc(p.n)}"><span class="cm" aria-hidden="true"></span>${pic(p)}</button><p class="cap">${p.imgs ? p.imgs.length + ' фото' : 'Схема'} · ${p.code}</p><h3><button type="button" data-open="${p.id}">${esc(p.n)}</button></h3><dl><dt>Ø</dt><dd>${dia(p)}${unit === 'mm' && p.art !== 'cutter' ? ' мм' : ''}</dd><dt>IADC</dt><dd>${esc(p.iadc)}</dd><dt>Резьба</dt><dd>${esc(p.th)}</dd></dl><div class="shf">${stock(p)}<span class="pr">${price(p)}</span></div>${acts(p)}</article>`;
+  return `<article class="sh"><button class="fig" type="button" data-open="${p.id}" aria-label="Паспорт: ${esc(p.n)}"><span class="cm" aria-hidden="true"></span>${pic(p)}</button><p class="cap">${p.ph ? p.ph.n + ' фото' : 'Схема'} · ${p.code}</p><h3><button type="button" data-open="${p.id}">${esc(p.n)}</button></h3><dl><dt>Ø</dt><dd>${dia(p)}${unit === 'mm' && p.art !== 'cutter' ? ' мм' : ''}</dd><dt>IADC</dt><dd>${esc(p.iadc)}</dd><dt>Резьба</dt><dd>${esc(p.th)}</dd></dl><div class="shf">${stock(p)}<span class="pr">${price(p)}</span></div>${acts(p)}</article>`;
 }
 const mq = matchMedia('(max-width:760px)');
 mq.addEventListener?.('change', () => render());
@@ -115,14 +115,14 @@ function specRows(p) {
 }
 function openQV(id) {
   const p = byId(id), d = $('#qv'), c = !!cart[id], m = cmp.includes(id);
-  $('#qvBody').innerHTML = `<div class="qa${p.imgs ? ' ph' : ''}"><div class="qm" id="qm">${pic(p)}</div>${p.imgs && p.imgs.length > 1 ? `<div class="qt">${p.imgs.map((s, i) => `<button type="button" data-img="${s}" aria-label="Фото ${i + 1}" aria-pressed="${!i}"><img src="${s}" alt="" loading="lazy"></button>`).join('')}</div>` : ''}<p class="cap">${p.code} · ${esc(grp(p))}</p></div>
+  $('#qvBody').innerHTML = `<div class="qa${p.imgs ? ' ph' : ''}"><div class="qm" id="qm">${pic(p, 0, 1)}</div>${p.ph && p.ph.n > 1 ? `<div class="qt">${Array.from({ length: p.ph.n }, (_, i) => `<button type="button" data-img="${i}" data-pid="${p.id}" aria-label="Фото ${i + 1}" aria-pressed="${!i}">${PH.frame(p, i)}</button>`).join('')}</div>` : ''}<p class="cap">${p.code} · ${esc(grp(p))}</p></div>
   <div class="qi"><p class="mono lbl">Паспорт изделия</p><h2>${esc(p.n)}</h2>${p.desc ? `<p class="qd">${esc(p.desc)}</p>` : ''}<p class="qp">${p.pr ? money(p.pr) + ' <small>без НДС</small>' : 'Цена по запросу <small>предложение за 1 рабочий день</small>'}</p>
   <table class="spec"><tbody>${specRows(p).map(r => `<tr><th scope="row">${r[0]}</th><td>${esc(r[1])}</td></tr>`).join('')}</tbody></table>
   <div class="qb"><button class="btn" type="button" data-add="${id}">${c ? '✓ В заявке' : 'Добавить в заявку'}</button><button class="btn ghost" type="button" data-cmp="${id}">${m ? '✓ В сравнении' : 'Сравнить'}</button><button class="lnk" type="button" data-pass="${id}">Запросить паспорт PDF</button></div>
   </div>`;
   if (!d.open) d.showModal();
 }
-document.addEventListener('click', e => { const g = e.target.closest('[data-img]'); if (!g) return; $('#qm').innerHTML = `<img src="${g.dataset.img}" alt="">`; $$('.qt button').forEach(b => b.setAttribute('aria-pressed', b === g)); });
+document.addEventListener('click', e => { const g = e.target.closest('[data-img]'); if (!g) return; $('#qm').innerHTML = PH.frame(byId(g.dataset.pid), +g.dataset.img); $$('.qt button').forEach(b => b.setAttribute('aria-pressed', b === g)); });
 document.addEventListener('click', e => { const b = e.target.closest('[data-pass]'); if (!b) return; const p = byId(b.dataset.pass); cart[p.id] = cart[p.id] || 1; keep('persp-cart', cart); const t = $('#task'); if (!t.value.includes(p.code)) t.value = (t.value ? t.value + '\n' : '') + `Нужен паспорт на ${p.code} (${p.n}).`; renderCart(); render(); toast('Запрос паспорта добавлен в заявку'); });
 $$('dialog').forEach(d => d.addEventListener('click', e => { if (e.target === d) d.close(); }));
 $$('[data-close]').forEach(b => b.addEventListener('click', () => b.closest('dialog').close()));
