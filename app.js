@@ -89,9 +89,11 @@ function render() {
   $$('[data-view]').forEach(b => b.setAttribute('aria-pressed', b.dataset.view === view));
   $('#tbl').hidden = vw !== 'table'; $('#sheets').hidden = vw !== 'sheets';
   const empty = `<div class="empty"><p class="mono">0 позиций</p><h3>Под эти условия в каталоге ничего нет</h3><p>Опишите задачу в заявке: найдём у производителя или предложим замену.</p><button class="btn" type="button" id="reset">Сбросить фильтры</button></div>`;
-  $('#tbody').innerHTML = l.map(rowT).join('');
-  $('#sheets').innerHTML = l.map(sheet).join('');
-  $('#empty').innerHTML = l.length ? '' : empty;
+  // на главной рисуем только видимый вид и первые 40 позиций, остальное — на странице каталога (быстрая загрузка)
+  const LIM = 40, ll = l.slice(0, LIM), hidden = matchMedia('(max-width:1060px)').matches;
+  $('#tbody').innerHTML = hidden || vw !== 'table' ? '' : ll.map(rowT).join('');
+  $('#sheets').innerHTML = hidden || vw !== 'sheets' ? '' : ll.map(sheet).join('');
+  $('#empty').innerHTML = !l.length ? empty : l.length > LIM && !hidden ? `<a class="btn cm-all" style="margin-top:24px" href="catalog.html${F.t.size === 1 ? '#t=' + [...F.t][0] : ''}">Показать все ${pz(l.length)} в каталоге →</a>` : '';
   $('#tbl').classList.toggle('none', !l.length);
 }
 document.addEventListener('click', e => {
@@ -268,12 +270,15 @@ addEventListener('claude:export', e => e.detail?.setRows?.('#tbody', P.map(p => 
 /* ---------- мобильный мини-каталог и точки пролистывания ---------- */
 (() => {
   const m = $('#catMini'); if (!m) return;
+  const fill = () => {
   const real = P.filter(p => p.ph), pick = [0, 6, 16, 30, 45, 60, 70, 80].map(i => real[Math.min(i, real.length - 1)]).filter((p, i, a) => a.indexOf(p) === i);
-  m.innerHTML = `<div class="cm-row">${pick.map(p => `<button class="cm-it" type="button" data-open="${p.id}">${pic(p)}<b>${esc(p.n)}</b><small>${p.code} · Ø ${num(p.d)} мм</small></button>`).join('')}</div><a class="btn cm-all" href="catalog.html">Весь каталог — ${pz(P.length)} →</a>`;
+  m.innerHTML = `<div class="cm-row">${pick.map(p => `<button class="cm-it" type="button" data-open="${p.id}">${pic(p)}<b>${esc(p.n)}</b><small>${p.code} · Ø ${num(p.d)} мм</small></button>`).join('')}</div><a class="btn cm-all" href="catalog.html">Весь каталог — ${pz(P.length)} →</a>`; };
+  if ('IntersectionObserver' in window) { const o = new IntersectionObserver(e => { if (e[0].isIntersecting) { o.disconnect(); fill(); } }, { rootMargin: '600px 0px' }); o.observe(m); } else fill();
   ['.ncg', '.rg', '.sg', '.wzq', '.tlh'].forEach(sel => { const row = $(sel); if (!row) return; const h = document.createElement('div'); h.className = 'swhint'; row.after(h);
     const draw = () => { const n = row.children.length; if (!n) return; const w = row.children[0].getBoundingClientRect().width + 12, k = Math.round(row.scrollLeft / w); h.innerHTML = Array.from({ length: n }, (_, i) => `<i class="${i === Math.min(k, n - 1) ? 'on' : ''}"></i>`).join('') + '<span>листайте</span>'; };
     row.addEventListener('scroll', () => requestAnimationFrame(draw), { passive: true }); new MutationObserver(draw).observe(row, { childList: true }); draw(); });
 })();
 if (FAQ.length > 5) { const b = document.createElement('button'); b.type = 'button'; b.className = 'btn ghost qmore'; b.textContent = `Ещё ${FAQ.length - 5} вопросов`; $('#qs').after(b); b.addEventListener('click', () => { $('#qs').classList.add('all'); b.remove(); }); }
 renderFilters(); render(); renderCart(); renderCmp(); wizRender(); iadcDraw();
+matchMedia('(max-width:1060px)').addEventListener('change', render);
 }
