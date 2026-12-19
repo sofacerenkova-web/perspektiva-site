@@ -181,5 +181,7 @@ addEventListener('storage', e => { if (e.key === 'persp-cmp') { cmp = load('pers
 $('#cnt').textContent = `${pz(P.length)} в ${typeOrder.length} группах · ${P.filter(p => p.ph).length} с фото · паспорт к каждой позиции`;
 $('#cmpBody').addEventListener('change', e => { if (e.target.matches('[data-cdiff]')) { cmpDiff = e.target.checked; openCmp(); } });
 cmpMQ.addEventListener('change', () => { if ($('#cmp').open) openCmp(); });
+const HP = new URLSearchParams(location.hash.slice(1)).get('p');
 readHash(); renderCart(); renderCmp(); render();
+if (HP && byId(HP)) openQV(HP);
 }
