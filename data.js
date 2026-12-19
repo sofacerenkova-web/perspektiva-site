@@ -73,4 +73,4 @@ const P = RAW.map((r, i) => ({ id: 'p' + (i + 1), n: r[0], t: r[1], art: r[2], d
 const byId = id => P.find(p => p.id === id);
 
 
-window.DATA={TYPES,ROCK,USES,P:[...(window.REAL||[]),...P.filter(p=>!(window.REAL&&p.t==='pdc'))]};
+window.DATA={TYPES,ROCK,USES,P:[...(window.REAL||[]),...P.filter(p=>!(window.REAL&&window.REAL.some(r=>r.t===p.t)))]};
