@@ -9,7 +9,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <style>
-:root{--navy:#0c1426;--deep:#070d1b;--navy2:#131d35;--bg:#eceef2;--card:#f7f8fa;--ink:#0c1426;--mute:#5a6479;--line:rgba(12,20,38,.1);--line2:rgba(12,20,38,.22);--acc:#dd5b22;--acc2:#c24c17;--steel:#93a2b6;
+:root{--navy:#14213d;--deep:#0e1931;--navy2:#1c2a4a;--bg:#eceef2;--card:#f7f8fa;--ink:#14213d;--mute:#5a6479;--line:rgba(20,33,61,.1);--line2:rgba(20,33,61,.22);--acc:#dd5b22;--acc2:#c24c17;--steel:#93a2b6;
  --f:Montserrat,Arial,sans-serif;--ease:cubic-bezier(.22,1,.36,1);--g:clamp(20px,3.2vw,48px);--hh:64px}
 *{box-sizing:border-box;margin:0}
 html{scroll-behavior:smooth;scroll-padding-top:140px}
@@ -41,7 +41,7 @@ a{color:inherit}
 /* шапка каталога */
 .top{background:var(--deep);color:#fff;padding:28px 0 0;position:relative;overflow:hidden}
 .top::before{content:"";position:absolute;inset:0;background:url(img/about.webp) 70% 50%/cover no-repeat;opacity:.95;animation:topZoom 26s ease-in-out infinite alternate}@keyframes topZoom{to{transform:scale(1.08)}}@media(prefers-reduced-motion:reduce){.top::before{animation:none}}
-.top::after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,rgba(7,13,27,.9) 0%,rgba(7,13,27,.66) 38%,rgba(7,13,27,.2) 72%,rgba(7,13,27,.3) 100%),linear-gradient(180deg,rgba(7,13,27,.35) 0%,rgba(7,13,27,0) 40%,rgba(7,13,27,.55) 100%)}
+.top::after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,rgba(14,25,49,.9) 0%,rgba(14,25,49,.66) 38%,rgba(14,25,49,.2) 72%,rgba(14,25,49,.3) 100%),linear-gradient(180deg,rgba(14,25,49,.35) 0%,rgba(14,25,49,0) 40%,rgba(14,25,49,.55) 100%)}
 .top .wrap{position:relative;z-index:1}
 .bc{display:flex;gap:8px;font-size:13px;color:#93a2b6}.bc a{text-decoration:none}.bc a:hover{color:#fff}
 .th{display:flex;align-items:end;justify-content:space-between;gap:32px;margin-top:18px;flex-wrap:wrap}
@@ -121,7 +121,7 @@ a{color:inherit}
 .grid{display:grid;gap:16px;padding-top:14px}
 .grid.g4{grid-template-columns:repeat(4,minmax(0,1fr))}.grid.g5{grid-template-columns:repeat(5,minmax(0,1fr))}
 .grid .it{display:flex;flex-direction:column;background:#fff;border:1px solid var(--line);transition:border-color .25s,box-shadow .25s,transform .25s var(--ease)}
-.grid .it:hover{border-color:var(--line2);box-shadow:0 18px 40px rgba(12,20,38,.1);transform:translateY(-2px)}
+.grid .it:hover{border-color:var(--line2);box-shadow:0 18px 40px rgba(20,33,61,.1);transform:translateY(-2px)}
 .grid .ph{position:relative;aspect-ratio:1;background:var(--card);padding:14px;border:0;width:100%}
 .grid .ph img,.grid .ph svg{width:100%;height:100%;object-fit:contain;transition:transform .5s var(--ease)}
 .grid .it:hover .ph img{transform:scale(1.05)}
@@ -150,7 +150,7 @@ a{color:inherit}
 
 /* паспорт */
 dialog{border:0;padding:0;width:min(1080px,94vw);max-height:92vh;background:#fff;color:var(--ink)}
-dialog::backdrop{background:rgba(7,13,27,.7);backdrop-filter:blur(4px)}
+dialog::backdrop{background:rgba(14,25,49,.7);backdrop-filter:blur(4px)}
 .qx{position:sticky;top:0;float:right;width:48px;height:48px;border:0;background:var(--navy);color:#fff;font-size:22px;z-index:2}
 .qv{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:40px;padding:36px}
 .qm{aspect-ratio:1;background:var(--card);padding:20px}.qm img,.qm svg{width:100%;height:100%;object-fit:contain}
@@ -259,9 +259,9 @@ dialog::backdrop{background:rgba(7,13,27,.7);backdrop-filter:blur(4px)}
 <dialog id="qv" aria-label="Паспорт изделия"><button class="qx" type="button" data-close aria-label="Закрыть">×</button><div id="qvb"></div></dialog>
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
-<script src="real.js?v=12191153"></script>
-<script src="ph.js?v=12191153"></script>
-<script src="data.js?v=12191153"></script>
-<script src="cat.js?v=12191153"></script>
+<script src="real.js?v=12191201"></script>
+<script src="ph.js?v=12191201"></script>
+<script src="data.js?v=12191201"></script>
+<script src="cat.js?v=12191201"></script>
 </body>
 </html>

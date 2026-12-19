@@ -35,7 +35,7 @@ const lab = (cls, t, x, y, a = 'middle', extra = '') => `<text class="${cls}" x=
 const svg = `<svg viewBox="${vx} ${vy} ${vw} ${vh}" role="img" aria-labelledby="geoT" preserveAspectRatio="xMidYMid meet"><title id="geoT">Карта отгрузок по Красноярскому краю из Красноярска</title>
 <defs>
  <clipPath id="vbc"><rect x="${SEA[0]}" y="${SEA[1]}" width="${SEA[2]}" height="${SEA[3]}"/></clipPath>
- <linearGradient id="sea" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#0b2142"/><stop offset=".5" stop-color="#0a1830"/><stop offset="1" stop-color="#081226"/></linearGradient>
+ <linearGradient id="sea" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#0b2142"/><stop offset=".5" stop-color="#11213f"/><stop offset="1" stop-color="#0f1c38"/></linearGradient>
  <linearGradient id="kf" x1="0" y1="0" x2=".3" y2="1"><stop offset="0" stop-color="#22335a"/><stop offset="1" stop-color="#18264a"/></linearGradient>
  <pattern id="wave" width="14" height="6" patternUnits="userSpaceOnUse"><path d="M0 3q3.5-3 7 0t7 0" fill="none" stroke="rgba(120,160,220,.09)" stroke-width=".8"/></pattern>
  <filter id="kglow" x="-10%" y="-10%" width="120%" height="120%"><feGaussianBlur in="SourceAlpha" stdDeviation="7"/><feFlood flood-color="#dd5b22" flood-opacity=".35"/><feComposite operator="in" in2="SourceAlpha"/><feMerge><feMergeNode/><feMergeNode in="SourceGraphic"/></feMerge></filter>
@@ -43,7 +43,7 @@ const svg = `<svg viewBox="${vx} ${vy} ${vw} ${vh}" role="img" aria-labelledby="
  <radialGradient id="hubg"><stop offset="0" stop-color="#dd5b22" stop-opacity=".5"/><stop offset="1" stop-color="#dd5b22" stop-opacity="0"/></radialGradient>
 </defs>
 <g clip-path="url(#vbc)">
- <rect x="${SEA[0]}" y="${SEA[1]}" width="${SEA[2]}" height="${SEA[3]}" fill="#0a1830"/><rect x="${SEA[0]}" y="${SEA[1]}" width="${SEA[2]}" height="${SEA[3]}" fill="url(#wave)"/>
+ <rect x="${SEA[0]}" y="${SEA[1]}" width="${SEA[2]}" height="${SEA[3]}" fill="#11213f"/><rect x="${SEA[0]}" y="${SEA[1]}" width="${SEA[2]}" height="${SEA[3]}" fill="url(#wave)"/>
  <path class="land" d="${G.land}"/>
  <path class="kraiS" d="${G.krai}" filter="url(#sh)"/>
  <path class="krai" d="${G.krai}"/>
