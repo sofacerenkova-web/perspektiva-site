@@ -29,7 +29,7 @@ const cimg = (k, a) => `<img src="img/cat/${k}.webp" alt="${a}" loading="lazy" d
 const VED = [['cone', 'cone', 'Шарошечные долота', 'Твёрдые и перемежающиеся породы, IADC от 1xx до 8xx'], ['pdc', 'pdc5', 'Долота PDC', 'Мягкие и средние породы, длинный рейс на ВЗД'], ['core', 'diamond', 'Коронки и бурголовки', 'Колонковое бурение и отбор керна'], ['calib', 'calib', 'Калибраторы', 'Держат диаметр ствола и центрируют компоновку'], ['hammer', 'hammer', 'Пневмоударники', 'Взрывные скважины на карьерах, вода в скале'], ['sub', 'sub', 'Переводники', 'С любой резьбы на любую, ГОСТ и API'], ['parts', 'cutter', 'Резцы и оснастка', 'Резцы PDC, кернорватели, доски для отворота']];
 $('#ved').innerHTML = `<div class="nc hi"><span class="ni">${cimg('tri', 'Шарошечное долото')}</span><span class="n">Подбор</span><b>Не знаете точный тип долота?</b><small>Ответьте на три вопроса о разрезе, и мы покажем подходящий инструмент с объяснением.</small><a class="btn" href="#wizard">Подобрать по породе</a></div>` + VED.map((v, i) => { const l = P.filter(p => p.t === v[0] && p.art !== 'cutter'), ds = l.map(p => p.d); return `<button class="nc" type="button" data-t="${v[0]}"><span class="ni">${cimg(CI[v[0]], v[2])}</span><span class="n">${String(i + 1).padStart(2, '0')}</span><b>${v[2]}</b><small>${v[3]}</small><em>${ds.length ? 'Ø ' + num(Math.min(...ds)) + '–' + num(Math.max(...ds)) + ' мм · ' : ''}${pz(P.filter(p => p.t === v[0]).length)}</em></button>`; }).join('');
 $('#tiles').innerHTML = [['t_groups', '7', 'групп бурового инструмента', ''], ['t_params', '13', 'параметров в паспорте каждой позиции', ''], ['t_ind', '4', 'отрасли: нефть и газ, вода, геологоразведка, карьеры', ''], ['t_day', '1 день', 'на подбор и коммерческое предложение', ' o']].map(t => `<div class="tl${t[3]}"><b>${t[1]}</b><span>${t[2]}</span></div>`).join('');
-$('#ved').addEventListener('click', e => { const b = e.target.closest('.nc[data-t]'); if (!b) return; F.t = new Set([b.dataset.t]); renderFilters(); render(); $('#catalog').scrollIntoView(); });
+$('#ved').addEventListener('click', e => { const b = e.target.closest('.nc[data-t]'); if (!b) return; location.href = 'catalog.html#t=' + b.dataset.t; });
 
 /* ---------- фильтры: ведомость с флажками ---------- */
 const BANDS = [['0-120', 'до 120'], ['120-170', '120–170'], ['170-250', '170–250'], ['250-999', 'от 250']];
@@ -196,12 +196,12 @@ $$('.iex').forEach(b => b.addEventListener('click', () => { $('#iadcIn').value =
 $('#iadcIn').value = '637G';
 
 /* ---------- поиск ---------- */
-const SECT = [['Номенклатура', '#ved-s'], ['Каталог', '#catalog'], ['Подбор по породе', '#wizard'], ['Расшифровка IADC', '#iadc'], ['Как работаем', '#how'], ['Отгрузка', '#geo'], ['Вопросы', '#faq'], ['Заявка', '#request']];
+const SECT = [['Номенклатура', '#ved-s'], ['Каталог', 'catalog.html'], ['Подбор по породе', '#wizard'], ['Расшифровка IADC', '#iadc'], ['Как работаем', '#how'], ['Отгрузка', '#geo'], ['Вопросы', '#faq'], ['Заявка', '#request']];
 let ki = 0, kl = [];
 function kRender() {
   const q = $('#kq').value.trim().toLowerCase().replace(/\./g, ',');
   const pr = P.filter(p => !q || [p.n, p.iadc, p.th, p.code, TYPES[p.t]].join(' ').toLowerCase().includes(q)).slice(0, 7).map(p => ({ g: 'Каталог', l: p.n, s: `${p.code} · Ø ${num(p.d)}${p.iadc !== '—' ? ' · IADC ' + p.iadc : ''}`, go: () => openQV(p.id), art: p.art, p }));
-  const se = SECT.filter(s => !q || s[0].toLowerCase().includes(q)).map(s => ({ g: 'Разделы', l: s[0], s: '', go: () => document.querySelector(s[1]).scrollIntoView() }));
+  const se = SECT.filter(s => !q || s[0].toLowerCase().includes(q)).map(s => ({ g: 'Разделы', l: s[0], s: '', go: () => s[1].startsWith('#') ? document.querySelector(s[1]).scrollIntoView() : (location.href = s[1]) }));
   kl = [...pr, ...se]; ki = Math.min(ki, Math.max(kl.length - 1, 0));
   let g = '';
   $('#kres').innerHTML = kl.length ? kl.map((r, i) => (r.g !== g ? `<li class="kg mono">${(g = r.g)}</li>` : '') + `<li><button type="button" class="ki" data-i="${i}" aria-selected="${i === ki}"><span class="ka">${r.p ? pic(r.p, 1) : '§'}</span><span><b>${esc(r.l)}</b>${r.s ? `<small class="mono">${esc(r.s)}</small>` : ''}</span></button></li>`).join('') : `<li class="kn">По запросу «${esc(q)}» ничего нет. Опишите позицию в заявке, найдём.</li>`;
@@ -256,7 +256,7 @@ $$('.rv').forEach(el => rv.observe(el));
 let hi = 0, ht;
 function hsShow(n) { hi = (n + VED.length) % VED.length; $('#hsN').innerHTML = `<b>${String(hi + 1).padStart(2, '0')}</b> / ${String(VED.length).padStart(2, '0')}`; $('#hsT').textContent = VED[hi][2]; clearTimeout(ht); ht = setTimeout(() => hsShow(hi + 1), 5000); }
 $('#hsP').addEventListener('click', () => hsShow(hi - 1)); $('#hsX').addEventListener('click', () => hsShow(hi + 1));
-$('#hsT').addEventListener('click', () => { F.t = new Set([VED[hi][0]]); renderFilters(); render(); $('#catalog').scrollIntoView(); });
+$('#hsT').addEventListener('click', () => { location.href = 'catalog.html#t=' + VED[hi][0]; });
 hsShow(0);
 const links = $$('.sticky ul a, .t2 ul a');
 const so = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) links.forEach(a => a.classList.toggle('cur', a.getAttribute('href') === '#' + e.target.id)); }), { rootMargin: '-45% 0px -50% 0px' });

@@ -70,10 +70,11 @@ const g3 = box.querySelector('.g3'), svgEl = g3.querySelector('svg');
 let VB = [vx, vy, vw, vh];
 function fit() {
   const W = box.clientWidth, H = box.clientHeight; if (!W || !H) return;
-  const a = W / H, [bx, by, bw, bh] = BASE;
+  const a = W / H, [bx, by, bw, bh] = matchMedia('(max-width:760px)').matches ? [-625, -900, 1185, 1440] : BASE;
   const vb = a > bw / bh ? [bx - (bh * a - bw) / 2, by, bh * a, bh] : [bx, by - (bw / a - bh) / 2, bw, bw / a];
   // плоскость карты больше блока (inset -35%), чтобы при наклоне не было видно её краёв
-  const e = matchMedia('(max-width:760px)').matches ? 0 : .6; VB = [vb[0] - vb[2] * e, vb[1] - vb[3] * e, vb[2] * (1 + 2 * e), vb[3] * (1 + 2 * e)];
+  const e = Math.max(0, (g3.offsetWidth / W - 1) / 2); VB =  // запас плоскости считается по фактическому размеру слоя карты
+   [vb[0] - vb[2] * e, vb[1] - vb[3] * e, vb[2] * (1 + 2 * e), vb[3] * (1 + 2 * e)];
   svgEl.setAttribute('viewBox', VB.map(f1).join(' '));
   const u = vb[2] / W;
   $('#gScale').setAttribute('transform', `translate(${f1(vb[0] + vb[2] - 40 * u)} ${f1(vb[1] + vb[3] - 40 * u)})`);
