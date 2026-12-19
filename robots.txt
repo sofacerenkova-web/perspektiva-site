@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://sofacerenkova-web.github.io/perspektiva-site/sitemap.xml
