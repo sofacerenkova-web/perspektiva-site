@@ -766,9 +766,9 @@ dialog[open]{animation:dlg .45s var(--ease)}@keyframes dlg{from{opacity:0;transf
 .cmh{display:flex;align-items:center;justify-content:space-between;gap:16px;padding-right:40px}.rmall{background:none;border:1px solid var(--line);border-radius:8px;padding:8px 12px;font:600 13px/16px var(--f);color:var(--ink);cursor:pointer;transition:border-color .2s,color .2s}.rmall:hover{border-color:var(--acc);color:var(--acc)}
 .ch{position:relative;padding-right:28px}.rmx{position:absolute;top:0;right:4px;width:28px;height:28px;border-radius:50%;border:1px solid var(--line);background:#fff;color:var(--ink);font:400 18px/1 var(--f);cursor:pointer;display:grid;place-items:center;transition:background .2s,color .2s,border-color .2s}.rmx:hover{background:var(--acc);border-color:var(--acc);color:#fff}
 .rmt{display:block;margin-top:8px;background:none;border:0;padding:0;font:500 12px/16px var(--f);color:var(--mute);text-decoration:underline;cursor:pointer}.rmt:hover{color:var(--acc)}
-.cmpfab{display:none}
+.cmpfab{display:none}@media(hover:none){.nc:hover .ni,.nc.hi:hover .ni{transform:none}}
 .nc b,.nc small{position:relative;z-index:1}@media(min-width:761px){.nc:not(.hi) small{max-width:calc(100% - 110px)}#ved .nc.hi b{max-width:calc(100% - 100px)}}
-@media(max-width:760px){.nc:not(.hi) .ni{top:auto;bottom:64px;right:16px;width:min(46vw,170px);height:min(46vw,170px)}.nc:not(.hi) b,.nc:not(.hi) small{position:relative;z-index:1}}
+@media(max-width:760px){#ved .nc:not(.hi) .ni{top:auto;bottom:48px;right:10px;width:96px;height:96px}#ved .nc:not(.hi) small{max-width:100%}.nc:not(.hi) b,.nc:not(.hi) small{position:relative;z-index:1}}
 @media(max-width:600px){#cmpBody{padding:20px 16px}.cmh{flex-wrap:wrap}.cmpfab:not([hidden]){display:flex;align-items:center;gap:8px;position:fixed;left:16px;bottom:88px;z-index:60;background:#14213d;color:#fff;border:0;border-radius:999px;padding:12px 16px;font:600 14px/20px var(--f);box-shadow:0 8px 24px rgba(14,25,49,.35)}.cmpfab b{background:#dd5b22;border-radius:999px;min-width:22px;padding:0 6px;text-align:center}}
 .ca svg,.ca img{width:72px;height:72px;display:block;margin-bottom:8px;object-fit:contain}
 #k{max-width:640px;margin-top:12svh}
