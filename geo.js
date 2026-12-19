@@ -73,7 +73,7 @@ function fit() {
   const a = W / H, [bx, by, bw, bh] = BASE;
   const vb = a > bw / bh ? [bx - (bh * a - bw) / 2, by, bh * a, bh] : [bx, by - (bw / a - bh) / 2, bw, bw / a];
   // плоскость карты больше блока (inset -35%), чтобы при наклоне не было видно её краёв
-  const e = .6; VB = [vb[0] - vb[2] * e, vb[1] - vb[3] * e, vb[2] * (1 + 2 * e), vb[3] * (1 + 2 * e)];
+  const e = matchMedia('(max-width:760px)').matches ? 0 : .6; VB = [vb[0] - vb[2] * e, vb[1] - vb[3] * e, vb[2] * (1 + 2 * e), vb[3] * (1 + 2 * e)];
   svgEl.setAttribute('viewBox', VB.map(f1).join(' '));
   const u = vb[2] / W;
   $('#gScale').setAttribute('transform', `translate(${f1(vb[0] + vb[2] - 40 * u)} ${f1(vb[1] + vb[3] - 40 * u)})`);
@@ -122,7 +122,7 @@ function apply() {
   c.hidden = false;
   c.innerHTML = `<button type="button" class="gx" aria-label="Закрыть">×</button><span class="lbl">${d.t}</span><h3>${d.n}</h3><p class="gk"><b class="mono">${d.km.toLocaleString('ru-RU')} км</b> по прямой от склада в Красноярске · ${d.ll[0].toFixed(1).replace('.', ',')}° с. ш., ${d.ll[1].toFixed(1).replace('.', ',')}° в. д.</p><ul>${d.m.map(m => `<li class="${m}"><i></i><span><b>${MODES[m][0]}</b>${MODES[m][1]}</span></li>`).join('')}</ul><button type="button" class="btn wide" data-req="${d.id}">Запросить доставку сюда</button>`;
 }
-function pick(id) { sel = sel === id ? null : id; apply(); }
+function pick(id) { if (matchMedia('(max-width:760px)').matches) return; sel = sel === id ? null : id; apply(); }
 box.addEventListener('click', e => { const p = e.target.closest('.pt'); if (p) pick(+p.dataset.d); else if (!e.target.closest('#geoCard') && sel !== null) { sel = null; apply(); } });
 box.addEventListener('keydown', e => { const p = e.target.closest('.pt'); if (p && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); pick(+p.dataset.d); } });
 box.addEventListener('pointerover', e => { const p = e.target.closest('.pt'); $$('#geoMap .rt').forEach(r => r.classList.toggle('hov', !!p && r.dataset.d === p.dataset.d)); });

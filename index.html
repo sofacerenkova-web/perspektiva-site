@@ -961,6 +961,11 @@ body{font-variant-numeric:tabular-nums}
  .rqh ul{margin-top:16px}.rqh li{padding:10px 0}
  #qs:not(.all) .xq{display:none}.qmore{display:flex;margin-top:16px;width:100%}
  .ifoot{display:none}
+ /* карта на телефоне: просто общая схема отгрузок, без выбора направлений */
+ #geoModes,#geoList,#geoCard,.geo .gp{display:none!important}
+ #geoMap .pt,#geoMap .pt *{pointer-events:none}
+ #geoMap{height:auto!important;aspect-ratio:1280/1440;margin:16px calc(var(--g)*-1) 0}
+ #geoMap .g3{left:0!important;top:0!important;width:100%!important;height:100%!important}
  .wq .fn{display:none}
  .rc{grid-template-columns:minmax(0,1fr)!important;gap:8px}.rc .k{font-size:56px!important;margin-left:0!important;line-height:.9}
 }
