@@ -371,6 +371,7 @@ table.ct{width:100%;border-collapse:collapse;font-size:14px}
 <section class="sec cat" id="catalog">
   <div class="wrap">
     <div class="rv cath"><h2 class="h2">Каталог инструмента</h2><a class="btn" href="catalog.html">Открыть полный каталог →</a><p class="lead">В строке диаметр, IADC, резьба и породы. Полный паспорт открывается по клику, паспорт производителя прикладываем к коммерческому предложению.</p></div>
+    <div class="catmini" id="catMini"></div>
     <div class="cl">
       <aside class="side" aria-label="Фильтры">
         <fieldset><legend>Группа</legend><div id="fT"></div></fieldset>
@@ -912,5 +913,66 @@ body{font-variant-numeric:tabular-nums}
 @media(max-width:960px){.adv{grid-template-columns:repeat(2,minmax(0,1fr));row-gap:16px}.adv div,.adv div+div{padding:0 12px 0 0;border:0}}
 </style>
 
+<style id="mobile">
+/* ===== адаптация: планшеты и телефоны ===== */
+.catmini{display:none}.qmore{display:none}
+.swhint{display:none}
+@media(max-width:1060px){
+ /* каталог на главной: несколько позиций + переход в полный каталог */
+ #catalog .cl,#catalog .cath>.btn{display:none}
+ #catalog .lead{display:none}
+ .catmini{display:block;margin-top:24px}
+ .cm-row{display:flex;gap:12px;overflow-x:auto;scroll-snap-type:x mandatory;margin:0 calc(var(--g)*-1);padding:0 var(--g) 6px;scrollbar-width:none;-webkit-overflow-scrolling:touch}
+ .cm-row::-webkit-scrollbar{display:none}
+ .cm-it{flex:0 0 min(62vw,260px);scroll-snap-align:start;background:#fff;border:1px solid var(--line);display:flex;flex-direction:column;text-align:left;padding:0;font:inherit;color:inherit}
+ .cm-it .pt{background-color:var(--card)}
+ .cm-it b{display:block;padding:12px 14px 0;font-size:13px;line-height:1.35}
+ .cm-it small{display:block;padding:6px 14px 14px;font-size:12px;color:var(--mute)}
+ .cm-all{display:flex;width:100%;margin-top:16px;justify-content:center}
+}
+@media(max-width:760px){
+ :root{--g:20px}
+ .sec{padding:56px 0}
+ .h2{font-size:26px}
+ /* горизонтальное пролистывание карточек */
+ .ncg,.rg,.sg,.wzq,.tlh{display:flex!important;gap:12px;overflow-x:auto;scroll-snap-type:x mandatory;margin-left:calc(var(--g)*-1);margin-right:calc(var(--g)*-1);padding:0 var(--g) 8px;scrollbar-width:none;-webkit-overflow-scrolling:touch}
+ .ncg::-webkit-scrollbar,.rg::-webkit-scrollbar,.sg::-webkit-scrollbar,.wzq::-webkit-scrollbar,.tlh::-webkit-scrollbar{display:none}
+ .ncg>*,.rg>*,.sg>*,.wzq>*,.tlh>*{flex:0 0 84%;scroll-snap-align:start}
+ .ncg{margin-top:24px}.nc,.nc.hi{min-height:250px!important;grid-row:auto}
+ .nc.hi .ni{opacity:.3}
+ .rg,.sg,.wzq{margin-top:28px}
+ .rc{min-height:0;padding:24px 20px}
+ .tlh{border-top:0;margin-top:20px}.ts{border:1px solid rgba(147,162,182,.25)!important;padding:20px!important}
+ .sv{min-height:0}
+ .swhint{display:flex;align-items:center;gap:8px;margin-top:10px;font-size:12px;color:var(--mute)}
+ .dark .swhint,.wz .swhint,.how .swhint{color:#93a2b6}
+ .swhint i{display:block;width:6px;height:6px;border-radius:50%;background:currentColor;opacity:.35;transition:opacity .2s,width .2s}
+ .swhint i.on{opacity:1;width:16px;border-radius:3px;background:var(--acc)}
+ .more{margin-top:16px;gap:12px}.more p{display:none}
+ /* о компании, iadc, карта: короче */
+ .ab .abt p:nth-child(3){display:none}
+ .ihelp{display:none}
+ .geo .gh .lead{display:none}
+ #geoList{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;gap:8px;border-top:0;margin:12px calc(var(--g)*-1) 0;padding:0 var(--g) 6px;scrollbar-width:none}
+ #geoList::-webkit-scrollbar{display:none}
+ #geoList li{flex:0 0 72%;scroll-snap-align:start}
+ #geoList .gli{border:1px solid rgba(147,162,182,.25);padding:12px;height:100%}
+ #geoStats div{padding:12px 8px 12px 0}#geoStats b{font-size:20px}
+ .rqh ul{margin-top:16px}.rqh li{padding:10px 0}
+ #qs:not(.all) .xq{display:none}.qmore{display:flex;margin-top:16px;width:100%}
+ .ifoot{display:none}
+ .wq .fn{display:none}
+ .rc{grid-template-columns:minmax(0,1fr)!important;gap:8px}.rc .k{font-size:56px!important;margin-left:0!important;line-height:.9}
+}
+@media(min-width:761px) and (max-width:1060px){
+ .ncg,.rg,.sg,.wzq{display:flex!important;gap:16px;overflow-x:auto;scroll-snap-type:x mandatory;margin-left:calc(var(--g)*-1);margin-right:calc(var(--g)*-1);padding:0 var(--g) 8px;scrollbar-width:none}
+ .ncg>*,.rg>*,.sg>*,.wzq>*{flex:0 0 46%;scroll-snap-align:start}
+ .nc,.nc.hi{min-height:260px!important;grid-row:auto}
+ .ncg::-webkit-scrollbar,.rg::-webkit-scrollbar,.sg::-webkit-scrollbar,.wzq::-webkit-scrollbar{display:none}
+ .swhint{display:flex;align-items:center;gap:8px;margin-top:10px;font-size:12px;color:var(--mute)}
+ .swhint i{display:block;width:6px;height:6px;border-radius:50%;background:currentColor;opacity:.35}.swhint i.on{opacity:1;width:16px;border-radius:3px;background:var(--acc)}
+ #geoList{max-height:360px!important;overflow:auto}
+}
+</style>
 </body>
 </html>

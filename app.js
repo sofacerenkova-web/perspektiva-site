@@ -242,7 +242,7 @@ $('#copyReq').addEventListener('click', async () => { try { await navigator.clip
 
 /* ---------- FAQ ---------- */
 const FAQ = [['Работаете с юрлицами и ИП?', 'Да. Договор поставки, счёт с НДС, УПД. К каждой позиции прикладываем паспорт и сертификат.'], ['Не знаю точный тип долота. Что прислать?', 'Диаметр, разрез скважины и модель станка. Хватит и фото старого долота с маркировкой. Предложим два варианта и объясним разницу.'], ['Что есть на складе в Красноярске?', 'Ходовые диаметры шарошечных долот и PDC, коронки, переводники. Остальное везём от производителя, срок указываем в коммерческом предложении.'], ['Как доставляете на удалённые объекты?', 'Транспортной компанией до базы, по зимнику и в навигацию, срочно авиа. Способ выбираем по вашему объекту и сроку.'], ['Что написано в паспорте?', 'Рекомендуемая нагрузка на долото, обороты, расход промывочной жидкости, присоединительная резьба. Паспорт можно запросить из карточки товара.'], ['Чем PDC лучше шарошечного?', 'На однородных мягких и средних породах PDC даёт больше проходки за рейс. На твёрдом и перемежающемся разрезе шарошечное со вставками живёт дольше.'], ['Выкупаете отработанный инструмент?', 'Да. Отработанные долота, лом твёрдого сплава и быстрорежущей стали. Сумму можно зачесть в новую поставку.'], ['Изготавливаете по чертежам?', 'Да: переводники, расширители, калибраторы. Пришлите чертёж или образец, посчитаем срок и цену.']];
-$('#qs').innerHTML = FAQ.map((f, i) => `<details${i ? '' : ' open'}><summary><span class="mono">${String(i + 1).padStart(2, '0')}</span>${f[0]}<i aria-hidden="true"></i></summary><p>${f[1]}</p></details>`).join('');
+$('#qs').innerHTML = FAQ.map((f, i) => `<details${i ? '' : ' open'}${i > 4 ? ' class="xq"' : ''}><summary><span class="mono">${String(i + 1).padStart(2, '0')}</span>${f[0]}<i aria-hidden="true"></i></summary><p>${f[1]}</p></details>`).join('');
 
 /* ---------- меню, активный раздел, чертёжные линии ---------- */
 $$('[data-burger]').forEach(b => b.addEventListener('click', () => { const o = document.body.classList.toggle('menu'); $$('[data-burger]').forEach(x => x.setAttribute('aria-expanded', o)); }));
@@ -265,5 +265,15 @@ const dr = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting
 $$('.draw').forEach(el => dr.observe(el));
 addEventListener('claude:export', e => e.detail?.setRows?.('#tbody', P.map(p => ({ 'Артикул': p.code, 'Наименование': p.n, 'Диаметр, мм': num(p.d), 'IADC': p.iadc, 'Резьба': p.th, 'Цена': p.pr ? money(p.pr) : 'По запросу' }))));
 
+/* ---------- мобильный мини-каталог и точки пролистывания ---------- */
+(() => {
+  const m = $('#catMini'); if (!m) return;
+  const real = P.filter(p => p.ph), pick = [0, 6, 16, 30, 45, 60, 70, 80].map(i => real[Math.min(i, real.length - 1)]).filter((p, i, a) => a.indexOf(p) === i);
+  m.innerHTML = `<div class="cm-row">${pick.map(p => `<button class="cm-it" type="button" data-open="${p.id}">${pic(p)}<b>${esc(p.n)}</b><small>${p.code} · Ø ${num(p.d)} мм</small></button>`).join('')}</div><a class="btn cm-all" href="catalog.html">Весь каталог — ${pz(P.length)} →</a>`;
+  ['.ncg', '.rg', '.sg', '.wzq', '.tlh'].forEach(sel => { const row = $(sel); if (!row) return; const h = document.createElement('div'); h.className = 'swhint'; row.after(h);
+    const draw = () => { const n = row.children.length; if (!n) return; const w = row.children[0].getBoundingClientRect().width + 12, k = Math.round(row.scrollLeft / w); h.innerHTML = Array.from({ length: n }, (_, i) => `<i class="${i === Math.min(k, n - 1) ? 'on' : ''}"></i>`).join('') + '<span>листайте</span>'; };
+    row.addEventListener('scroll', () => requestAnimationFrame(draw), { passive: true }); new MutationObserver(draw).observe(row, { childList: true }); draw(); });
+})();
+if (FAQ.length > 5) { const b = document.createElement('button'); b.type = 'button'; b.className = 'btn ghost qmore'; b.textContent = `Ещё ${FAQ.length - 5} вопросов`; $('#qs').after(b); b.addEventListener('click', () => { $('#qs').classList.add('all'); b.remove(); }); }
 renderFilters(); render(); renderCart(); renderCmp(); wizRender(); iadcDraw();
 }
