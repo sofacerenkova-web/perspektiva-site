@@ -5,8 +5,8 @@ const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': 
 const { TYPES, ROCK, USES, P } = window.DATA, ART = window.ART;
 const load = (k, d) => { try { return JSON.parse(localStorage.getItem(k)) ?? d; } catch (e) { return d; } };
 const keep = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} };
-const num = n => String(n).replace('.', ',');
-const inch = mm => { const v = mm / 25.4, w = Math.floor(v), f = Math.round((v - w) * 8); const fr = ['', '⅛', '¼', '⅜', '½', '⅝', '¾', '⅞']; return (f === 8 ? w + 1 : (w || '')) + (f % 8 ? fr[f] : '') + '″'; };
+const num = n => n == null ? '—' : String(n).replace('.', ',');
+const inch = mm => { if (mm == null) return ''; const v = mm / 25.4, w = Math.floor(v), f = Math.round((v - w) * 8); const fr = ['', '⅛', '¼', '⅜', '½', '⅝', '¾', '⅞']; return (f === 8 ? w + 1 : (w || '')) + (f % 8 ? fr[f] : '') + '″'; };
 const plural = (n, a, b, c) => { const m = n % 10, h = n % 100; return n + ' ' + (m === 1 && h !== 11 ? a : m >= 2 && m <= 4 && (h < 10 || h >= 20) ? b : c); };
 const pz = n => plural(n, 'позиция', 'позиции', 'позиций');
 const money = n => n.toLocaleString('ru-RU') + ' ₽';
@@ -104,7 +104,7 @@ function renderCart() { const n = Object.keys(cart).length; $('#hc').textContent
 let tt; function toast(m) { const t = $('#toast'); t.textContent = m; t.classList.add('show'); clearTimeout(tt); tt = setTimeout(() => t.classList.remove('show'), 2200); }
 
 /* паспорт */
-function specs(p) { return [['Артикул', p.code], ['Группа', grp(p)], ['Диаметр', p.art === 'cutter' ? '13,44 мм' : num(p.d) + ' мм · ' + inch(p.d)], ['Код IADC', p.iadc], ['Вооружение', p.arm], ['Корпус / опора', p.op], ['Присоединительная резьба', p.th], ['Промывка', p.fl], ['Нагрузка на долото', p.wob === '—' ? '—' : p.wob + ' тс'], ['Частота вращения', p.rpm === '—' ? '—' : p.rpm + ' об/мин'], ['Породы', p.rock.map(r => ROCK[r]).join(', ') || '—'], ['Назначение', p.use], ['Масса', p.kg == null ? 'Уточняется' : num(p.kg) + ' кг'], ['Наличие', p.st == null ? 'Уточняется' : p.st ? 'Склад в Красноярске' : 'Под заказ']]; }
+function specs(p) { return [['Артикул', p.code], ['Группа', grp(p)], ['Диаметр', p.art === 'cutter' ? '13,44 мм' : p.d == null ? '—' : num(p.d) + ' мм · ' + inch(p.d)], ['Код IADC', p.iadc], ['Вооружение', p.arm], ['Корпус / опора', p.op], ['Присоединительная резьба', p.th], ['Промывка', p.fl], ['Нагрузка на долото', p.wob === '—' ? '—' : p.wob + ' тс'], ['Частота вращения', p.rpm === '—' ? '—' : p.rpm + ' об/мин'], ['Породы', p.rock.map(r => ROCK[r]).join(', ') || '—'], ['Назначение', p.use], ['Масса', p.kg == null ? 'Уточняется' : num(p.kg) + ' кг'], ['Наличие', p.st == null ? 'Уточняется' : p.st ? 'Склад в Красноярске' : 'Под заказ']]; }
 function openQV(id) {
   const p = byId(id), c = !!cart[id];
   $('#qvb').innerHTML = `<div class="qv"><div><div class="qm" id="qm">${pic(p, 1)}</div>${p.ph && p.ph.n > 1 ? `<div class="qt">${Array.from({ length: p.ph.n }, (_, i) => `<button type="button" data-img="${i}" data-pid="${p.id}" aria-pressed="${!i}" aria-label="Фото ${i + 1}">${PH.frame(p, i)}</button>`).join('')}</div>` : ''}</div>

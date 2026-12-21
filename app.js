@@ -9,8 +9,8 @@ const pic = (p, t, big) => p.ph ? (big ? PH.frame(p, 0, esc(p.n)) : PH.thumb(p, 
 
 /* ---------- единицы ---------- */
 let unit = 'mm';
-const inch = mm => { const v = mm / 25.4, w = Math.floor(v), f = Math.round((v - w) * 8); const fr = ['', '⅛', '¼', '⅜', '½', '⅝', '¾', '⅞']; return (f === 8 ? w + 1 : (w || '')) + (f % 8 ? fr[f] : '') + '″'; };
-const num = n => String(n).replace('.', ',');
+const inch = mm => { if (mm == null) return ''; const v = mm / 25.4, w = Math.floor(v), f = Math.round((v - w) * 8); const fr = ['', '⅛', '¼', '⅜', '½', '⅝', '¾', '⅞']; return (f === 8 ? w + 1 : (w || '')) + (f % 8 ? fr[f] : '') + '″'; };
+const num = n => n == null ? '—' : String(n).replace('.', ',');
 const dia = p => p.art === 'cutter' ? '13,44' : (unit === 'mm' ? num(p.d) : inch(p.d));
 const plural = (n, a, b, c) => { const m = n % 10, h = n % 100; return n + ' ' + (m === 1 && h !== 11 ? a : m >= 2 && m <= 4 && (h < 10 || h >= 20) ? b : c); };
 const pz = n => plural(n, 'позиция', 'позиции', 'позиций');
@@ -113,7 +113,7 @@ function toggleCmp(id) {
 
 /* ---------- паспорт изделия ---------- */
 function specRows(p) {
-  return [['Артикул', p.code], ['Диаметр', p.art === 'cutter' ? '13,44 мм' : num(p.d) + ' мм · ' + inch(p.d)], ['Код IADC', p.iadc], ['Вооружение', p.arm], ['Опора / корпус', p.op], ['Присоединительная резьба', p.th], ['Промывка', p.fl], ['Нагрузка на долото', p.wob === '—' ? '—' : p.wob + ' тс'], ['Частота вращения', p.rpm === '—' ? '—' : p.rpm + ' об/мин'], ['Категория пород', p.rock.length ? p.rock.map(r => ROCK[r]).join(', ') : '—'], ['Назначение', p.use], ['Масса', p.kg == null ? 'Уточняется' : num(p.kg) + ' кг'], ['Наличие', p.st == null ? 'Уточняется' : p.st ? 'Склад в Красноярске' : 'Под заказ от производителя']];
+  return [['Артикул', p.code], ['Диаметр', p.art === 'cutter' ? '13,44 мм' : p.d == null ? '—' : num(p.d) + ' мм · ' + inch(p.d)], ['Код IADC', p.iadc], ['Вооружение', p.arm], ['Опора / корпус', p.op], ['Присоединительная резьба', p.th], ['Промывка', p.fl], ['Нагрузка на долото', p.wob === '—' ? '—' : p.wob + ' тс'], ['Частота вращения', p.rpm === '—' ? '—' : p.rpm + ' об/мин'], ['Категория пород', p.rock.length ? p.rock.map(r => ROCK[r]).join(', ') : '—'], ['Назначение', p.use], ['Масса', p.kg == null ? 'Уточняется' : num(p.kg) + ' кг'], ['Наличие', p.st == null ? 'Уточняется' : p.st ? 'Склад в Красноярске' : 'Под заказ от производителя']];
 }
 function openQV(id) {
   const p = byId(id), d = $('#qv'), c = !!cart[id], m = cmp.includes(id);
